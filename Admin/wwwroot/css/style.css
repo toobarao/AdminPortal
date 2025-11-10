@@ -1,0 +1,49 @@
+﻿/*.table > tbody > tr > td, .table > tbody > tr > th {
+    padding: 0px 24px !important;
+}*/
+
+.table {
+    --bs-table-bg: rgb(0 0 0 / 36%);
+/*    height:63vh;*/
+    /* --bs-table-bg: #b7a3db !important; */
+}
+item.active > a p, .sidebar[data-background-color=dark] .nav > .nav-item.active a:focus p, .sidebar[data-background-color=dark] .nav > .nav-item.active a:hover p, .sidebar[data-background-color=dark] .nav > .nav-item.active > a p {
+    /* color: #2a2f5b !important; */
+    color: white !important;
+}
+
+.sidebar[data-background-color=dark] .nav > .nav-item a, .sub-item {
+    color: white !important;
+    /* color: #2a2f5b !important; */
+    font-weight: normal !important;
+}
+
+
+
+#basic-datatables_filter input {
+    border: 1px solid #b3b5b7;
+    padding: .375rem 2.25rem .375rem .75rem;
+    border-radius: 0.375rem;
+}
+.caret{
+    color:red !important;
+}
+.card{
+    border:none;
+}
+
+
+.table thead th {
+    text-align:center !important;
+   padding:0 !important;
+   height:40px;
+}
+
+#transferfrom {
+    border: 1px solid black !important;
+    background-color: #fff;
+}
+    /*.table thead th 
+{
+    padding:12px  0px !important
+}*/

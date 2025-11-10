@@ -1,0 +1,431 @@
+﻿@model BrandViewModel
+
+@{
+	ViewBag.Title = "Directory Management";
+}
+
+
+<div class="row m-0">
+	@* <div class="card-title">Brand Management</div> *@
+
+
+	<div class="col-md-12">
+		<div class="card">
+			<div class="card-header">
+				<div class="d-flex align-items-center justify-content-between flex-wrap ">
+					<h4 class="card-title">Brand  </h4>
+				</div>
+			</div>
+			<div class="row">
+				
+				<div class="col-3">
+					<div class="form-group form-show-notify row  mx-0">
+						<div class="col-lg-3 col-md-2 col-sm-4 text-start">
+							<label class="mt-1">Select Category :</label>
+						</div>
+
+						<div class="col-lg-6 col-md-10 col-sm-8">
+							<!-- Search Box (Initially Hidden) -->
+							<input type="text"
+								   id="categorySearchBox"
+								   class="form-control mb-2"
+								   placeholder="Search category..."
+								   style="display: none;" />
+
+							<!-- Select Dropdown -->
+							<select class="form-select input-fixed border-black" id="categorySelect">
+								<option value="" selected disabled>-- Select Category --</option>
+								@foreach (var category in Model.Categories)
+								{
+									<option value="@category.Id">@category.Name</option>
+								}
+							</select>
+
+						</div>
+
+
+
+					</div>
+				</div>
+
+
+				<div class="col-3">
+					<div class="form-group form-show-notify row">
+						<div class="col-lg-4 col-md-4 col-sm-5 text-start">
+							<label class="mt-1">Select Subcategory :</label>
+						</div>
+						<div class="col-lg-6 col-md-8 col-sm-7">
+							<select class="form-select input-fixed border-black" name="subcategory" id="subcategorySelect">
+								<option value="" selected disabled>-- Select Subcategory --</option>
+								@foreach (var subcategory in Model.Subcategories)
+								{
+									<option value="@subcategory.Id">@subcategory.Name</option>
+								}
+							</select>
+						</div>
+
+					</div>
+
+				</div>
+				<div class="col-2">
+					<div class="d-flex align-items-center">
+						<label for="status-filter" class="form-label me-2  mb-0">Filter by Status:</label>
+						<select id="status-filter" class="form-select border-black" style="width: 150px;">
+							<option value="all">All</option>
+							<option value="active">Active</option>
+							<option value="inactive">Inactive</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-2">
+					<button class="btn  ms-auto btn btn-secondary" id="add-brand-btn">
+						<i class="fa fa-plus"></i>
+						Add Brand
+					</button>
+				</div>
+
+
+
+
+				
+
+
+			</div>
+
+
+
+			<div class="card-body">
+				<div class="table-responsive">
+					<table id="basic-datatables"
+						   class="display table  table-hover table-bordered table-responsive">
+						<thead class="bg-dark">
+
+							<tr>
+								<th class="text-light">Brand Id</th>
+								<th class="text-light">Brand Name</th>
+								<th class="text-light">Category </th>
+								<th class="text-light">Subcategory</th>
+								<th class="text-light">Created On</th>
+								<th class="text-light">Modified On</th>
+								<th class="text-light">Active</th>
+								<th class="text-light">Actions</th>
+							</tr>
+
+
+						</thead>
+
+						<tbody id="brandTableBody">
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+
+		</div>
+	</div>
+
+</div>
+
+<!-- Edit Brand Modal -->
+<div class="modal fade" id="editBrandModal" tabindex="-1" aria-labelledby="editBrandModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-xl">
+		<!-- or modal-lg -->
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Edit Brand</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+				<form id="editBrandForm">
+
+
+
+
+					<div class="row">
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-3 col-md-2 col-sm-3 text-start">
+									<label class="mt-1">Select Category :</label>
+								</div>
+								<div class="col-lg-7 col-md-8 col-sm-7 px-0">
+									<select class="form-select input-fixed" name="categoryId" id="ecategorySelect">
+										@foreach (var category in Model.Categories)
+										{
+											<option value="@category.Id">@category.Name</option>
+										}
+
+
+									</select>
+								</div>
+
+							</div>
+						</div>
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-3 col-md-2 col-sm-3 text-end px-0">
+									<label class="mt-1">Select Subcategory :</label>
+								</div>
+								<div class="col-lg-6 col-md-8 col-sm-7 px-0">
+									<select class="form-select input-fixed" name="subcategoryId" id="esubcategorySelect">
+										@foreach (var subcategory in Model.Subcategories)
+										{
+											<option value="@subcategory.Id">@subcategory.Name</option>
+										}
+									</select>
+								</div>
+
+							</div>
+
+						</div>
+
+
+					</div>
+					<div class="row">
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-3 col-md-2 col-sm-3 text-start px-0">
+									<label class="mt-1">Select Company :</label>
+									<input type="checkbox" id="ecompanyToggle" checked />
+								</div>
+								<!-- Checkbox to enable/disable select -->
+
+
+
+
+								<div class="col-lg-6 col-md-8 col-sm-7 px-0">
+									<select class="form-select input-fixed" name="companyId" id="ecompanySelect">
+										@foreach (var company in Model.Companies)
+										{
+											<option value="@company.Id">@company.Name</option>
+										}
+
+
+									</select>
+								</div>
+
+							</div>
+						</div>
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-3 col-md-2 col-sm-3 text-start px-0">
+									<label class="mt-1">Select Agency :</label>
+									<input type="checkbox" id="eagencyToggle" checked />
+								</div>
+
+
+
+
+
+								<!-- Dropdown -->
+								<div class="col-lg-6 col-md-6 col-sm-6 px-0">
+									<select class="form-select input-fixed" name="agencyId" id="eagencySelect">
+										@foreach (var agency in Model.agencies)
+										{
+											<option value="@agency.Id">@agency.Name</option>
+										}
+									</select>
+								</div>
+
+
+							</div>
+						</div>
+
+
+
+					</div>
+					<div class="row">
+
+						<div class="col-4">
+							<div style="display: flex; align-items: center; gap: 10px;">
+								<label for="brandId" style="min-width: 120px; margin: 0;">Brand ID</label>
+								<input id="ebrandId" name="Id" class="swal2-input" readonly style="flex: 1; margin: 0;">
+							</div>
+						</div>
+						<div style="display: flex; align-items: center; gap: 10px;" class="col-4">
+							<label for="nameInput" class="mx-3">Brand Name</label>
+							<input class="swal2-input" placeholder="Enter brand name" style="flex: 1; margin: 0;" name="brandName">
+						</div>
+
+
+						<div class="col-2">
+							<div class="mt-3">
+								<input type="checkbox" style="width: 18px; height: 18px;" name="isActive">
+								<label for="active" style="margin: 0;">Active</label>
+							</div>
+
+						</div>
+
+
+						<div class="col-6"></div>
+
+					</div>
+
+
+
+
+
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="submit" form="editBrandForm" class="btn btn-secondary" >Update</button>
+				<button type="button" class="btn bg-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<div class="modal fade" id="addBrandModal" tabindex="-1" aria-labelledby="editBrandModalLabel">
+	<div class="modal-dialog modal-xl">
+		<!-- or modal-lg -->
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">Add Brand</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+			</div>
+			<div class="modal-body">
+				<form id="addBrandForm">
+
+
+
+					<div class="row">
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-3  col-md-2 col-sm-3 text-start">
+									<label class="mt-1">Select Category :</label>
+								</div>
+								<div class="col-lg-5 col-md-8 col-sm-7 px-0">
+									<select class="form-select input-fixed" name="categoryId" id="icategorySelect">
+										@foreach (var category in Model.Categories)
+										{
+											<option value="@category.Id">@category.Name</option>
+										}
+
+
+									</select>
+								</div>
+
+							</div>
+						</div>
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-3 col-md-2 col-sm-3 text-end px-0">
+									<label class="mt-1">Select Subcategory :</label>
+								</div>
+								<div class="col-lg-5 col-md-8 col-sm-7 px-0">
+									<select class="form-select input-fixed" name="subcategoryId" id="isubcategorySelect">
+										@foreach (var subcategory in Model.Subcategories)
+										{
+											<option value="@subcategory.Id">@subcategory.Name</option>
+										}
+									</select>
+								</div>
+
+
+							</div>
+
+
+						</div>
+					</div>
+					<div class="row">
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-3 col-md-2 col-sm-3 text-start px-0">
+									<label class="mt-1">Select Company:</label>
+									<input type="checkbox" id="companyToggle" checked style="display:inline" />
+								</div>
+
+
+
+								<div class="col-lg-5 col-md-8 col-sm-7 px-0">
+
+									<select class="form-select input-fixed" name="companyId" id="companySelect">
+										@foreach (var company in Model.Companies)
+										{
+											<option value="@company.Id">@company.Name</option>
+										}
+
+
+									</select>
+								</div>
+								<div class="col-lg-3 "></div>
+							</div>
+
+						</div>
+
+
+
+
+						<div class="col-6">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-2 col-md-2 col-sm-3 text-start px-0">
+									<label class="mt-1">Select Agency :</label>
+									<input type="checkbox" id="agencyToggle" checked />
+								</div>
+
+
+
+								<!-- Dropdown -->
+								<div class="col-lg-5 col-md-6 col-sm-6 px-0">
+									<select class="form-select input-fixed" name="agencyId" id="agencySelect">
+										@foreach (var agency in Model.agencies)
+										{
+											<option value="@agency.Id">@agency.Name</option>
+										}
+									</select>
+								</div>
+								<div class="col-lg-3 "></div>
+							</div>
+
+						</div>
+					</div>
+
+
+
+
+					<div class="row">
+
+						<div style="display: flex; align-items: start; gap: 10px;" class="col-4">
+							<label for="nameInput" class="mx-3">Brand Name:</label>
+							<input class="swal2-input" placeholder="Enter brand name" style="flex: 1; margin: 0;" name="brandName">
+						</div>
+
+
+						<div class="col-2 mt-1">
+							<div>
+								<input type="checkbox" style="width: 18px; height: 18px;" name="isActive">
+								<label for="active" style="margin: 0;">Active</label>
+							</div>
+
+						</div>
+
+
+						<div class="col-6"></div>
+
+					</div>
+
+
+
+
+
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="submit" form="addBrandForm" class="btn btn-secondary" >Add</button>
+				<button type="button" class="btn bg-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+			</div>
+		</div>
+	</div>
+</div>
+@section Scripts {
+
+
+	<script src="~/js/brand.js"></script>
+}

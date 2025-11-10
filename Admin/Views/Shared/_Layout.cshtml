@@ -1,0 +1,431 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>MediaMonitor - Admin</title>
+
+	<!-- Favicon -->
+	<link rel="icon" href="~/assets/img/logo.png" type="image/x-icon" />
+
+	<!-- Fonts and icons -->
+	<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js"></script>
+	<script>
+		WebFont.load({
+		google: { families: ["Public Sans:300,400,500,600,700"] },
+		custom: {
+		families: [
+		"Font Awesome 5 Solid",
+		"Font Awesome 5 Regular",
+		"Font Awesome 5 Brands",
+		"simple-line-icons",
+		],
+		urls: ["~lib/assets/css/fonts.min.css"],
+		},
+		active: function () {
+		sessionStorage.fonts = true;
+		},
+		});
+	</script>
+	<!-- jQuery -->
+	<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+	<!-- CSS Files -->
+	<link rel="stylesheet" href="~/assets/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="~/assets/css/plugins.min.css" />
+	<link rel="stylesheet" href="~/assets/css/kaiadmin.min.css" />
+
+	<!-- SweetAlert2 -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+	<!-- DataTables CSS -->
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+	<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css" />
+
+	<!-- DataTables JS -->
+	<script src="~/assets/js/plugin/datatables/datatables.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.flash.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+	<!-- Select2 CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+	<!-- Select2 JS -->
+	<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+	<link href="~/css/style.css" rel="stylesheet" />
+	@RenderSection("Styles", required: false)
+
+
+
+
+</head>
+<body>
+	@using Microsoft.AspNetCore.Authorization
+	@inject IAuthorizationService AuthorizationService
+
+	@{
+		// var admin = await AuthorizationService.AuthorizeAsync(User, "Admin");
+		// var ts = await AuthorizationService.AuthorizeAsync(User, "TS");
+		// var cs = await AuthorizationService.AuthorizeAsync(User, "CS");
+		// var dpd = await AuthorizationService.AuthorizeAsync(User, "DPD");
+	}
+
+	@{
+		var username = User.Identity.IsAuthenticated ? User.Identity.Name :
+		"Guest";
+	}
+	<div class="wrapper">
+		<div class="sidebar"
+			 data-background-color="dark"
+			 style="background-color: grey !important">
+			<div class="sidebar-logo">
+				<!-- Logo Header -->
+				<div class="logo-header" data-background-color="light">
+					<div>
+						<a asp-controller="Home" asp-action="Index" class="logo">
+							<img src="~/assets/img/kaiadmin/logo.png"
+								 alt="navbar brand"
+								 class="navbar-brand"
+								 height="40"
+								 width="180" />
+						</a>
+					</div>
+					<div class="nav-toggle">
+						<button class="btn btn-toggle toggle-sidebar">
+							<i class="gg-menu-right"></i>
+						</button>
+						<button class="btn btn-toggle sidenav-toggler">
+							<i class="gg-menu-left"></i>
+						</button>
+					</div>
+					<button class="topbar-toggler more">
+						<i class="gg-more-vertical-alt"></i>
+					</button>
+				</div>
+			
+				
+				<!-- End Logo Header -->
+			</div>
+			<div class="sidebar-wrapper scrollbar scrollbar-inner">
+				<div class="sidebar-content">
+					<ul class="nav nav-danger">
+						@{
+							if (User.IsInRole("Admin") || (User.IsInRole("DPD")))
+										// if (admin.Succeeded || dpd.Succeeded)
+							{
+								<li class="nav-item">
+									<a data-bs-toggle="collapse" href="#">
+										<p>Directory Management</p>
+										<span class="caret"></span>
+									</a>
+									<div class="collapse">
+										<ul class="nav nav-collapse">
+											<li>
+												<a asp-controller="Brand" asp-action="Category">
+													<span class="sub-item">Category</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Brand" asp-action="SubCategory">
+													<span class="sub-item">Sub Category</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Brand" asp-action="Brand">
+													<span class="sub-item">Brand</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Brand" asp-action="Caption">
+													<span class="sub-item">Caption</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Brand" asp-action="CommercialType">
+													<span class="sub-item">Commercial Type</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Brand" asp-action="Agency">
+													<span class="sub-item">Agency</span>
+												</a>
+											</li>
+
+											<li>
+												<a asp-controller="Brand" asp-action="Company">
+													<span class="sub-item">Company</span>
+												</a>
+											</li>
+										</ul>
+									</div>
+								</li>
+								<li class="nav-item">
+									<a data-bs-toggle="collapse" href="#">
+										<p>Program Mangement</p>
+										<span class="caret"></span>
+									</a>
+									<div class="collapse" id="program">
+										<ul class="nav nav-collapse">
+											<li>
+												<a asp-controller="Program" asp-action="Programs">
+													<span class="sub-item">Program</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Program" asp-action="ProgramType">
+													<span class="sub-item">Program Type</span>
+												</a>
+											</li>
+										</ul>
+									</div>
+								</li>
+								<li class="nav-item">
+									<a data-bs-toggle="collapse" href="#">
+										<p>WorkStation Mangement</p>
+										<span class="caret"></span>
+									</a>
+									<div class="collapse" id="workstation">
+										<ul class="nav nav-collapse">
+											<li>
+												<a asp-controller="WorkStation" asp-action="WorkStation">
+													<span class="sub-item">Work Stations</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="WorkStation"
+												   asp-action="WorkStationType">
+													<span class="sub-item">WorkStation Type</span>
+												</a>
+											</li>
+										</ul>
+									</div>
+								</li>
+								<li class="nav-item">
+									<a data-bs-toggle="collapse" href="#">
+										<p>Roster Management</p>
+										<span class="caret"></span>
+									</a>
+									<div class="collapse" id="assignments">
+										<ul class="nav nav-collapse">
+											<li>
+												<a asp-controller="Roster" asp-action="Index">
+													<span class="sub-item">Roster Builder</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Roster" asp-action="UserChannelAssignment">
+													<span class="sub-item">Channel Assignments</span>
+												</a>
+											</li>
+										</ul>
+									</div>
+								</li>
+							}
+						}
+						@{
+							if (User.IsInRole("Admin")|| (User.IsInRole("DPD")))
+							{
+								<li class="nav-item">
+									<a data-bs-toggle="collapse" href="#">
+										<p>User Mangement</p>
+										<span class="caret"></span>
+									</a>
+									<div class="collapse" id="user">
+										<ul class="nav nav-collapse">
+											<li>
+												<a asp-controller="User" asp-action="Users">
+													<span class="sub-item">User</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="User" asp-action="Groups">
+													<span class="sub-item">Groups</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="User" asp-action="UserGroupDetail">
+													<span class="sub-item">User Groups Detail</span>
+												</a>
+											</li>
+										</ul>
+									</div>
+								</li>
+							}
+						}
+						@{
+							if (User.IsInRole("Admin") || User.IsInRole("TS"))
+							{
+								<li class="nav-item">
+									<a data-bs-toggle="collapse">
+										<p>Channel Management</p>
+										<span class="caret"></span>
+									</a>
+									<div class="collapse" id="submenu">
+										<ul class="nav nav-collapse">
+											<li>
+												<a asp-controller="Channel" asp-action="ChannelFamily">
+													<span class="sub-item">Channel Family</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Channel" asp-action="ChannelNetwork">
+													<span class="sub-item">Channel Network</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Channel" asp-action="ChannelType">
+													<span class="sub-item">Channel Type</span>
+												</a>
+											</li>
+											<li class="nestlink">
+												<a data-bs-toggle="collapse">
+													<span class="sub-item">Channel Settings</span>
+													<span class="caret"></span>
+												</a>
+												<div class="collapse" id="subnav1">
+													<ul class="nav nav-collapse subnav">
+														<li>
+															<a asp-controller="Channel"
+															   asp-action="ChannelConfig">
+																<span class="sub-item">Channel Configuration</span>
+															</a>
+														</li>
+														<li>
+															<a asp-controller="Channel" asp-action="FTPSetting">
+																<span class="sub-item">FTP Setting </span>
+															</a>
+														</li>
+														<li>
+															<a asp-controller="Channel"
+															   asp-action="FeatureSetting">
+																<span class="sub-item">Feature Setting </span>
+															</a>
+														</li>
+													</ul>
+												</div>
+											</li>
+
+
+										</ul>
+									</div>
+								</li>
+							}
+						}
+						@{
+							if (User.IsInRole("Admin") || User.IsInRole("CS") || User.IsInRole("DPD"))
+							
+							{
+								<li class="nav-item">
+									<a data-bs-toggle="collapse" href="#">
+										<p>DPD Reports</p>
+										<span class="caret"></span>
+									</a>
+									<div class="collapse" id="report">
+										<ul class="nav nav-collapse">
+											<li>
+												<a asp-controller="Report" asp-action="BrandReport">
+													<span class="sub-item">Reports</span>
+												</a>
+											</li>
+											<li>
+												<a asp-controller="Report" asp-action="SMSSummaryReport">
+													<span class="sub-item">SMS Summary</span>
+												</a>
+											</li>
+										</ul>
+									</div>
+								</li>
+							}
+						}
+
+					</ul>
+
+					
+						
+						
+					
+				</div>
+			</div>
+
+			
+		</div>
+
+		<div class="main-panel">
+			<div class="row" style="margin:5px 9px;">
+				<div class="col-9 ">
+					<h2 class="text-danger px-2">
+						@(ViewBag.Title ?? "Directory Management")
+					</h2>
+				</div>
+				<div class="col-2 my-3 ">
+					<span class="op-7">Hello,</span>
+					<span class="fw-bold"> @username</span>
+				</div>
+				<div class="col-1 ">
+					<form asp-action="Logout" asp-controller="User" method="post">
+						<button class="btn bg-danger btn-round ms-auto text-light px-4"
+								type="submit">
+							LogOut
+						</button>
+					</form>
+				</div>
+			</div>
+
+			<div class="container my-0 px-2">
+				
+				<div class="page-inner" style="padding: 0  !important">
+					
+					@RenderBody()
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- jQuery (load before plugins) -->
+	<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+	@* sidebar js *@
+	<script src="~/js/sidebar.js"></script>
+	<!-- Bootstrap CSS -->
+	<!-- Bootstrap JS Bundle (includes Popper) -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+	<!--   Core JS Files   -->
+	<script src="~/assets/js/core/popper.min.js"></script>
+	<script src="~/assets/js/core/bootstrap.min.js"></script>
+
+	<!-- jQuery Scrollbar -->
+	<script src="~/assets/js/plugin/jquery-scrollbar/jquery.scrollbar.min.js"></script>
+
+	<!-- jQuery Sparkline -->
+	<script src="~/assets/js/plugin/jquery.sparkline/jquery.sparkline.min.js"></script>
+
+	<!-- Datatables -->
+	<!-- Bootstrap Notify -->
+	<script src="~/assets/js/plugin/bootstrap-notify/bootstrap-notify.min.js"></script>
+
+	<!-- jQuery Vector Maps -->
+	<script src="~/assets/js/plugin/jsvectormap/jsvectormap.min.js"></script>
+	<script src="~/assets/js/plugin/jsvectormap/world.js"></script>
+
+	<!-- Sweet Alert -->
+	<script src="~/assets/js/plugin/sweetalert/sweetalert.min.js"></script>
+
+	<!-- Kaiadmin JS -->
+	<script src="~/assets/js/kaiadmin.min.js"></script>
+
+
+	@* <script src="~/lib/jquery/dist/jquery.min.js"></script> *@
+	@* <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script> *@
+	@* <script src="~/js/site.js" asp-append-version="true"></script> *@
+
+
+	@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

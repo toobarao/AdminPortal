@@ -1,0 +1,36 @@
+﻿@model Groups
+@{
+    ViewBag.Title = "User Management";
+}
+<form method="post" asp-controller="User" asp-action="AddGroup">
+
+    <div class="row">
+
+        <div style="display: flex; align-items: center; gap: 10px;" class="col-4">
+            <label for="nameInput" style="min-width: 100px; margin: 0;">Group Name</label>
+            <input class="swal2-input" placeholder="Enter group name" style="flex: 1; margin: 0;" name="Name">
+        </div>
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+
+
+        }
+
+
+        <div class="col-2">
+            <div class="mt-3">
+                <input type="checkbox" style="width: 18px; height: 18px;" asp-for="isActive">
+                <label for="active" style="margin: 0;">Active</label>
+            </div>
+
+        </div>
+        <div class="col-2">
+            <button class="btn btn-secondary " type="submit">Insert</button>
+
+        </div>
+        <div class="col-6"></div>
+    </div>
+
+
+</form>

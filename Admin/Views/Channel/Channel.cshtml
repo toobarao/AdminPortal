@@ -1,0 +1,90 @@
+﻿@model List<Channel>;
+@{
+    ViewBag.Title = "Channel Management";
+}
+
+<div class="row m-0">
+
+
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title">Channel Management </h4>
+                    <div class="d-flex align-items-center ms-auto gap-3">
+
+                        <div class="d-flex align-items-center">
+                            <label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+                            <select id="status-filter" class="form-select" style="width: 200px;">
+                                <option value="all">All</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-secondary btn-round ms-auto" id="add-channel-btn">
+                            <i class="fa fa-plus"></i>
+                            Add channel
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>channel Id</th>
+                                <th>channel Name</th>
+                                <th scope="col">Active</th>
+                                <th>Actions</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var channel in Model)
+                            {
+                                var isActive = Convert.ToInt32(channel.isActive) == 1;
+                                <tr data-status="@(isActive ? "active" : "inactive")">
+                                    <td>
+                                        @channel.Id
+                                    </td>
+                                    <td>@channel.Name</td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   disabled
+                                            @(Convert.ToInt32(channel.isActive) == 1 ? "checked" : "")
+                                                   id="checkChecked"
+                                                   style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-secondary edit-channel-btn"
+                                                data-id="@channel.Id"
+                                                data-name="@channel.Name"
+                                                data-active="@channel.isActive.ToString().ToLower()">
+                                            Edit
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+@section Scripts{
+	<script src="~/js/channel.js"></script>
+}

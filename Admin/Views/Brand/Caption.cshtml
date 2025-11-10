@@ -1,0 +1,341 @@
+﻿
+@model CaptionViewModel;
+@{
+    ViewBag.Title = "Directory Management";
+}
+
+<div class="row m-0">
+   
+  
+  
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap ">
+                    <h4 class="card-title">Caption </h4>
+                   
+                </div>
+             
+
+               
+                
+
+            </div>
+
+            <div class="row mx-2">
+                <div class="col-2">
+                    <div class="form-group form-show-notify row">
+                        <div class="col-lg-5 col-md-2 col-sm-3 text-start px-0">
+                            <label class="mt-1">Select Brand:</label>
+                        </div>
+                        <div class="col-lg-7 col-md-8 col-sm-7 px-0">
+                            <select class="form-select input-fixed border-black"
+                                    id="brandSelect">
+                                  
+                                @foreach (var brand in Model.Brands)
+                                {
+                                    <option value="@brand.Id">@brand.Name</option>
+
+                                }
+
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-3">
+                    <div class="form-group form-show-notify row">
+                        <div class="col-lg-6 col-md-2 col-sm-3 text-start px-0">
+                            <label class="mt-1">Select Commercial Type :</label>
+                        </div>
+                        <div class="col-lg-5 col-md-8 col-sm-7 px-0">
+                            <select class="form-select input-fixed  border-black"
+                                    id="commercialSelect">
+                              
+                                @foreach (var commercialType in Model.CommercialType)
+                                {
+                                    <option value="@commercialType.Id">@commercialType.Name</option>
+                                }
+
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-2">
+                    <div class="form-group form-show-notify row">
+                        <div class="col-lg-5 col-md-2 col-sm-3 text-start px-0">
+                            <label class="mt-1">Select Variant :</label>
+                        </div>
+                        <div class="col-lg-5 col-md-8 col-sm-7 px-0">
+                            <select class="form-select input-fixed  border-black"
+                                    id="notify_state">
+                                   
+                                @foreach (var variant in Model.Variant)
+                                {
+                                    <option value="@variant.Id">@variant.Name</option>
+                                }
+
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-2">
+                    <button class="btn px-3 btn-secondary my-2" id="loadCaptionBtn">Load Caption</button>
+                </div>
+            </div>
+            <div class="row mx-2">
+                <div class="col-3">
+                    <div class="d-flex align-items-center">
+                        <label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+                        <select id="status-filter" class="form-select  border-black" style="width: 200px;">
+                            <option value="all">All</option>
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-2">
+                    <button class="btn   ms-auto  btn-secondary" id="add-caption-btn">
+                        <i class="fa fa-plus"></i>
+                        Add Caption
+                    </button>
+
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table  table-hover table-bordered table-responsive ">
+                        <thead>
+
+                            <tr class="bg-dark">
+                                <th class="text-light">Caption Id</th>
+                                <th class="text-light">Caption Name</th>
+                                <th class="text-light">Brand Name</th>
+                                <th class="text-light">Commercial Type Name</th>
+                                <th class="text-light">Created On</th>
+                                <th class="text-light">Modified On</th>
+                                <th class="text-light">Active</th>
+                                <th class="text-light">Actions</th>
+                            </tr>
+
+
+                        </thead>
+
+                        <tbody id="brandTableBody">
+                            
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addCaptionModal" tabindex="-1" aria-labelledby="addBrandModalLabel" >
+        <div class="modal-dialog modal-xl">
+            <!-- or modal-lg -->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Caption</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCaptionForm">
+
+
+
+                        <div class="row ">
+
+
+                            <div class="col-5">
+                                <div class="form-group form-show-notify row">
+                                    <div class="col-lg-3 col-md-2 col-sm-3 text-end">
+                                        <label class="mt-1">Select Brand:</label>
+                                    </div>
+                                    <div class="col-lg-5 col-md-8 col-sm-7">
+                                        <select class="form-select input-fixed" name="brandId"
+                                                id="ibrandSelect">
+                                            @foreach (var brand in Model.Brands)
+                                            {
+                                                <option value="@brand.Id">@brand.Name</option>
+
+                                            }
+
+                                        </select>
+                                    </div>
+                                    <div class="col-lg-2 col-md-2 col-sm-2">
+                                      
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="form-group form-show-notify row">
+                                    <div class="col-lg-5 col-md-2 col-sm-3 text-end">
+                                        <label class="mt-1">Select Commercial Type :</label>
+                                    </div>
+                                    <div class="col-lg-5 col-md-8 col-sm-7">
+                                        <select class="form-select input-fixed" name="commercialTypeId"
+                                                id="icommercialSelect">
+                                            @foreach (var commercialType in Model.CommercialType)
+                                            {
+                                                <option value="@commercialType.Id">@commercialType.Name</option>
+                                            }
+
+                                        </select>
+                                    </div>
+                                    <div class="col-lg-2 col-md-2 col-sm-2">
+                                     
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-2">
+                            </div>
+
+
+                        </div>
+                        <div class="row">
+
+                            <div style="display: flex; align-items: center; gap: 10px;" class="col-4">
+                                <label for="nameInput" style="min-width: 100px; margin: 0;">Caption Name</label>
+                                <input class="swal2-input" placeholder="Enter caption name" style="flex: 1; margin: 0;" name="captionName">
+                            </div>
+
+
+                            <div class="col-2">
+                                <div class="mt-3">
+                                    <input type="checkbox" style="width: 18px; height: 18px;" name="isActive">
+                                    <label for="active" style="margin: 0;">Active</label>
+                                </div>
+
+                            </div>
+                            <div class="col-2">
+                            </div>
+                            <div class="col-4"></div>
+                        </div>
+                    </form>
+
+
+
+
+
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" form="addCaptionForm" class="btn btn-secondary">Add</button>
+                    <button type="button" class="btn bg-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Brand Modal -->
+    <div class="modal fade" id="editCaptionModal" tabindex="-1" aria-labelledby="editBrandModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <!-- or modal-lg -->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Caption</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editCaptionForm">
+
+                        
+
+                            <div class="row ">
+
+
+                                <div class="col-5">
+                                    <div class="form-group form-show-notify row">
+                                        <div class="col-lg-3 col-md-2 col-sm-3 text-end">
+                                            <label class="mt-1">Select Brand:</label>
+                                        </div>
+                                        <div class="col-lg-6 col-md-8 col-sm-7">
+                                            <select class="form-select input-fixed" name="brandId"
+                                                    id="ebrandSelect">
+                                                @foreach (var brand in Model.Brands)
+                                                {
+                                                    <option value="@brand.Id">@brand.Name</option>
+
+                                                }
+
+                                            </select>
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-sm-2">
+                                         
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="form-group form-show-notify row">
+                                        <div class="col-lg-5 col-md-2 col-sm-3 text-end">
+                                            <label class="mt-1">Select Commercial Type :</label>
+                                        </div>
+                                        <div class="col-lg-6 col-md-8 col-sm-7">
+                                            <select class="form-select input-fixed" name="commercialTypeId"
+                                                    id="ecommercialSelect">
+                                                @foreach (var commercialType in Model.CommercialType)
+                                                {
+                                                    <option value="@commercialType.Id">@commercialType.Name</option>
+                                                }
+
+                                            </select>
+                                        </div>
+                                        <div class="col-lg-2 col-md-2 col-sm-2">
+                                          
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-2">
+                                </div>
+
+
+                            </div>
+                            <div class="row">
+
+                                <div style="display: flex; align-items: center; gap: 10px;" class="col-4">
+                                    <label for="nameInput" style="min-width: 100px; margin: 0;">Caption Name</label>
+                                    <input class="swal2-input" placeholder="Enter caption name" style="flex: 1; margin: 0;" name="captionName">
+                                </div>
+
+
+                                <div class="col-2">
+                                    <div class="mt-3">
+                                        <input type="checkbox" style="width: 18px; height: 18px;" name="isActive">
+                                        <label for="active" style="margin: 0;">Active</label>
+                                    </div>
+
+                                </div>
+                                <div class="col-2">
+                                   
+
+                                </div>
+                                <div class="col-4"></div>
+                            </div>
+                        </form>
+                       
+
+
+
+                  
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" form="editCaptionForm" class="btn btn-secondary">Update</button>
+                    <button type="button" class="btn text-light bg-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+ 
+    <script src="~/js/captiontable.js"></script>
+    <script src="~/js/captionmodal.js"></script>
+    <script src="~/js/captionsubmit.js"></script>
+
+}

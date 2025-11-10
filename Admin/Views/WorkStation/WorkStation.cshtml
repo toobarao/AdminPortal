@@ -1,0 +1,307 @@
+﻿@model WorkStationViewModel;
+
+@{
+    ViewBag.Title = "Workstation Management";
+}
+<div class="row m-0">
+
+
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title">WorkStation </h4>
+                    <div class="d-flex align-items-center ms-auto gap-3">
+
+                      
+
+                      
+                    </div>
+                </div>
+
+            </div>
+            <div class="row mx-2">
+                <div class="col-3">
+                    <div class="d-flex align-items-center">
+                        <label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+                        <select id="status-filter" class="form-select border-black" style="width: 200px;">
+                            <option value="all">All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-2">
+                    <button class="btn ms-auto  btn-secondary"id="add-workstation-btn">
+                        <i class="fa fa-plus"></i>
+                        Add WorkStation
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table  table-hover table-bordered table-responsive">
+                        <thead class="bg-dark">
+                            <tr>
+                                <th class="text-light">workstation Id</th>
+                                <th class="text-light">workstation Name</th>
+                                <th class="text-light">WorkStation IP</th>
+                                <th class="text-light">Share</th>
+                                <th class="text-light">WorkStation Type</th>
+                                <th class="text-light">Created On </th>
+                                <th class="text-light">Modified On</th>
+                                <th class="text-light" scope="col">Active</th>
+                                <th class="text-light">Actions</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var workstation in Model.WorkStationList)
+                            {
+                                var isActive = Convert.ToInt32(workstation.isActive) == 1;
+                                <tr data-status="@(isActive ? "active" : "inactive")">
+                                    <td>
+                                        @workstation.Id
+                                    </td>
+                                    <td>@workstation.Name</td>
+                                    <td>@workstation.IP</td>
+                                    <td>@workstation.Share</td>
+                                    <td>@workstation.WorkStationType.Name</td>
+                                    <td>@workstation.CreatedOn.ToString("yyyy-MM-dd")</td>
+                                    <td>@workstation.ModifiedOn?.ToString("yyyy-MM-dd")</td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   disabled
+                                            @(Convert.ToInt32(workstation.isActive) == 1 ? "checked" : "")
+                                                   id="checkChecked"
+                                                   style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-secondary edit-workstation-btn"
+                                                data-id="@workstation.Id"
+                                                data-name="@workstation.Name"
+                                                data-username="@workstation.Username"
+                                                data-password="@workstation.Password"
+                                                data-share="@workstation.Share"
+                                                data-ip="@workstation.IP"
+                                                data-type="@workstation.WorkStationType.Id"
+                                                data-active="@workstation.isActive.ToString().ToLower()">
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Edit Brand Modal -->
+<div class="modal fade" id="editWorkStationModal" tabindex="-1" aria-labelledby="editBrandModalLabel"  data-bs-focus="false">
+    <div class="modal-dialog modal-xl">
+        <!-- or modal-lg -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit WorkStation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editWorkStationForm">
+
+                    <div class="container my-0">
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="workstationId" style="min-width: 120px; margin: 0;">Workstation ID</label>
+                                    <input id="eworkstationId" name="Id" class="swal2-input"  readonly style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="workstationName" style="min-width: 120px; margin: 0;">Workstation Name</label>
+                                    <input id="eworkstationName" name="Name" class="swal2-input"  placeholder="Enter workstation name" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="workstationIP" style="min-width: 120px; margin: 0;">Workstation IP</label>
+                                    <input id="eworkstationIP" name="IP" class="swal2-input"  placeholder="Enter IP" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="username" style="min-width: 120px; margin: 0;">Username</label>
+                                    <input id="eusername" name="username" class="swal2-input"  placeholder="Enter username" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="password" style="min-width: 120px; margin: 0;">Password</label>
+                                    <input id="epassword" name="password" class="swal2-input"  placeholder="Enter password" type="password" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="workstationTypeId" style="min-width: 120px; margin: 0;">Workstation Type</label>
+                                    <select id="eworkstationTypeId" name="TypeId" class="form-select input-fixed" style="flex: 1; margin: 0;">
+                                        @foreach (var type in Model.WorkStationTypeList)
+                                        {
+                                            <option value="@type.Id">@type.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="share" style="min-width: 120px; margin: 0;">Share</label>
+                                    <input id="eshare" name="share" class="swal2-input"  placeholder="Enter shared folder" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="isActive" style="min-width: 120px; margin: 0;">Is Active</label>
+                                    <input id="eisActive" name="isActive" style="width: 18px;height: 18px;border-color:black;" class="form-check-input mt-1" type="checkbox" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" form="editWorkStationForm" class="btn btn-secondary">Update</button>
+                <button type="button" class="btn text-light bg-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addWorkStationModal" tabindex="-1" aria-labelledby="addBrandModalLabel" aria-hidden="true" data-bs-focus="false">
+    <div class="modal-dialog modal-xl">
+        <!-- or modal-lg -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add WorkStation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addWorkStationForm">
+
+                    <div class="container my-0">
+
+                        <div class="row mb-3">
+                          
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="workstationName" style="min-width: 120px; margin: 0;">Workstation Name</label>
+                                    <input id="workstationName" name="workstationName" class="swal2-input" placeholder="Enter workstation name" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="workstationIP" style="min-width: 120px; margin: 0;">Workstation IP</label>
+                                    <input id="workstationIP" name="IP" class="swal2-input" placeholder="Enter IP" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="username" style="min-width: 120px; margin: 0;">Username</label>
+                                    <input id="username" name="username" class="swal2-input" placeholder="Enter username" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="password" style="min-width: 120px; margin: 0;">Password</label>
+                                    <input id="password" name="password" class="swal2-input" placeholder="Enter password" type="password" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="workstationTypeId" style="min-width: 120px; margin: 0;">Workstation Type</label>
+                                    <select id="workstationTypeId" name="typeId" class="form-select input-fixed" style="flex: 1; margin: 0;">
+                                        @foreach (var type in Model.WorkStationTypeList)
+                                        {
+                                            <option value="@type.Id">@type.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="share" style="min-width: 120px; margin: 0;">Share</label>
+                                    <input id="share" name="share" class="swal2-input" placeholder="Enter shared folder" style="flex: 1; margin: 0;">
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label for="isActive" style="min-width: 120px; margin: 0;">Is Active</label>
+                                    <input id="isActive" name="isActive" class="form-check-input mt-1" style="width: 18px;height: 18px; border-color:black;" type="checkbox" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" form="addWorkStationForm" class="btn btn-secondary" >Add</button>
+                <button type="button" class="btn bg-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+   
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="~/js/workstation.js"></script>
+}

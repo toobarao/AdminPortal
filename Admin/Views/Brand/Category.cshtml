@@ -1,0 +1,104 @@
+﻿@model List<Category>;
+@{
+    ViewBag.Title = "Directory Management";
+}
+
+<div class="row m-0">
+    
+
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title">Category </h4>
+                  
+                  
+                </div>
+               
+            </div>
+            <div class="row mx-1">
+                <div class="col-4">
+                    <div class="d-flex align-items-center">
+                        <label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+                        <select id="status-filter" class="form-select border-black" style="width: 200px;">
+                            <option value="all">All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-2">
+                    <button class="btn btn-secondary  ms-auto" id="add-category-btn">
+                        <i class="fa fa-plus"></i>
+                        Add Category
+                    </button>
+                </div>
+              
+
+              
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table  table-hover table-bordered ">
+                        <thead class="bg-dark" >
+                            <tr>
+
+                                <th class="text-light">Category Id</th>
+                                <th class="text-light">Category Name</th>
+                                <th class="text-light">Created On</th>
+                                <th class="text-light">Modified On</th>
+                                <th class="text-light">Active</th>
+                                <th class="text-light">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var category in Model)
+                            {
+                                var isActive = Convert.ToInt32(category.isActive) == 1;
+                                <tr data-status="@(isActive ? "active" : "inactive")">
+                                    <td>
+                                        @category.Id
+                                    </td>
+                                    <td >@category.Name</td>
+                                    <td>@category.CreatedOn.ToString("dd-MM-yyyy")</td>
+                                    <td>@category.ModifiedOn?.ToString("dd-MM-yyyy")</td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   disabled
+                                            @(Convert.ToInt32(category.isActive) == 1 ? "checked" : "")
+                                                   id="checkChecked"
+                                                   style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-secondary edit-category-btn"
+                                                data-id="@category.Id"
+                                                data-name="@category.Name"
+                                                data-active="@category.isActive.ToString().ToLower()">
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+
+                           
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+</div>
+@section Scripts{
+  
+    <script src="~/js/category.js"></script>
+
+}

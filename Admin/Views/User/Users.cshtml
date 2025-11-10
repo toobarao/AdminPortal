@@ -1,0 +1,342 @@
+﻿@model UserViewModel;
+@{
+	ViewBag.Title = "User Management";
+}
+@section Styles{
+	
+}
+<div class="row m-0">
+
+
+			<div class="col-md-12">
+				<div class="card">
+			<div class="card-header">
+				<div class="d-flex align-items-center justify-content-between flex-wrap">
+					<h4 class="card-title">Users </h4>
+
+				</div>
+				</div>
+
+
+
+			<div class="row mx-2">
+				<div class="col-3">
+					<div class="d-flex align-items-center">
+						<label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+						<select id="status-filter" class="form-select border-black" style="width: 200px;">
+							<option value="all">All</option>
+							<option value="active">Active</option>
+							<option value="inactive">Inactive</option>
+						</select>
+					</div>
+				</div>
+				 <div class="col-3">
+					<div class="d-flex align-items-center">
+						<label for="status-group" class="form-label me-2 mb-0">Filter by Groups:</label>
+						<select id="status-group" class="form-select border-black" style="width: 200px;">
+							<option value="">All</option>
+							@foreach (var group in Model.groups)
+							{
+										<option value="@group.Id">@group.Name</option>
+							}
+						</select>
+					</div>
+				</div>
+				<div class="col-2">
+					<button class="btn btn-secondary  ms-auto" id="add-user-btn">
+						<i class="fa fa-plus"></i>
+						Add User
+					</button>
+				</div>
+			</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table id="basic-datatables"
+						   class="display table  table-hover table-bordered table-responsive">
+								<thead class="bg-dark">
+									<tr>
+										<th class="text-light">User Id</th>
+										<th class="text-light">User Name</th>
+										<th class="text-light">Created On </th>
+										<th class="text-light">Modified  On </th>
+										<th class="text-light">Active</th>
+										<th class="text-light">Groups</th>
+										<th class="text-light">Actions</th>
+
+									</tr>
+								</thead>
+
+								<tbody>
+
+
+
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+	<!-- Add User Modal -->
+
+	<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addBrandModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-xl">
+			<!-- or modal-lg -->
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Add User</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form id="addUserForm">
+
+
+						<div class="row my-2">
+
+							<div style="display: flex; align-items: center; gap: 10px;" class="col-3">
+								<label for="nameInput" style="min-width: 64px; margin: 0;">Username</label>
+								<input class="swal2-input rounded-1" id="addUserName" name="Name" placeholder="Enter username">
+							</div>
+							<div style="display: flex; align-items: center; gap: 10px;" class="col-3">
+								<label for="nameInput" style="min-width: 64px; margin: 0;">Password</label>
+								<input class="swal2-input rounded-1" type="password" id="addPassword" name="Password">
+							</div>
+
+							<div style="display: flex; align-items: center; gap: 10px;" class="col-4">
+								<label for="nameInput" style="min-width: 100px; margin: 0;">Confirm Password</label>
+								<input class="swal2-input rounded-1" type="password" id="addConfirmPassword" name="ConfirmPassword">
+							</div>
+							<div class="col-2">
+
+								<div class="mt-3">
+
+									<input type="checkbox" style="width: 18px; height: 18px;" name="isActive" value="true" id="addIsActive">
+									<label for="active" style="margin: 0;">Active</label>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="row mt-2">
+							<div class="col-md-4 d-flex align-items-center">
+								<label style="width: 140px;">Select Groups:</label>
+
+								<div class="dropdown flex-grow-1">
+									<!-- Fake Select display -->
+									<div class="form-select text-start border-black group-display"
+										 data-bs-toggle="dropdown"
+										 aria-expanded="false"
+										 style="cursor: pointer;height:30px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+										Select Groups
+									</div>
+
+									<!-- Dropdown Menu -->
+									<ul class="dropdown-menu p-3 border-black w-100"
+										style="max-height: 300px; overflow-y: auto;">
+										<li>
+											<div class="form-check py-0 px-3">
+												<input class="form-check-input border-black select-all-groups" type="checkbox">
+												<label class="form-check-label fw-bold">Select All</label>
+											</div>
+										</li>
+										<li><hr class="dropdown-divider"></li>
+
+										@foreach (var group in Model.groups)
+										{
+											var words = group.Name.Split(' ');
+											var displayName = string.Join(" ", words.Take(2));
+											if (words.Length > 2) displayName += "...";
+
+												<li class="group-item">
+													<div class="form-check py-0 px-3">
+														<input class="form-check-input add-group-checkbox border-black"
+															   type="checkbox"
+															   name="GroupIds"
+															   value="@group.Id"
+															   id="groupChk_@group.Id">
+														<label class="form-check-label" for="groupChk_@group.Id">@displayName</label>
+													</div>
+												</li>
+										}
+									</ul>
+								</div>
+							</div>
+
+
+
+
+						</div>
+
+
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="submit" form="addUserForm" class="btn btn-secondary">Add</button>
+					<button type="button" class="btn bg-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Edit User Modal -->
+	<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editBrandModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-xl">
+			<!-- or modal-lg -->
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Edit User</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form id="editUserForm">
+						<div class="row my-2">
+
+							<div style="display: flex; align-items: start; gap: 10px;" class="col-3">
+								<label for="nameInput" style="min-width: 64px; margin: 0;">UserId</label>
+								<input class="swal2-input rounded-1" id="editUserId" style="border:black !important" name="Id" readonly>
+							</div>
+							<div style="display: flex; align-items: start; gap: 10px;" class="col-3">
+								<label for="nameInput" style="min-width: 64px; margin: 0;">Login Id</label>
+								<input class="swal2-input rounded-1" id="editLoginId" style="border:black !important"  readonly>
+							</div>
+							<div style="display: flex; align-items: start; gap: 10px;" class="col-4">
+								<label for="nameInput" style="min-width: 64px; margin: 0;">Username</label>
+								<input class="form-control rounded-1 border-black" id="editUserName" name="Name" placeholder="Enter username">
+							</div>
+							<div class="col-2">
+								<div class="">
+
+									<input type="checkbox" style="width: 18px; height: 18px;" name="isActive" value="true" id="editIsActive">
+									<label for="active" style="margin: 0;">Active</label>
+								</div>
+							</div>
+
+						</div>
+
+
+						<div class="row mt-2 align-items-center g-3">
+
+							<!-- Select Groups -->
+							<div class="col-md-4 d-flex align-items-center">
+								<label  style="width: 140px;">Select Groups:</label>
+
+								<div class="dropdown flex-grow-1">
+									<!-- Fake Select display -->
+									<div id="groupDisplay" class="form-select text-start border-black" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;height:30px;">
+									</div>
+
+									<!-- Dropdown Menu -->
+									<ul class="dropdown-menu p-3 border-black w-100" style="max-height: 300px; overflow-y: auto;" aria-labelledby="groupDisplay">
+										<li>
+											<div class="form-check  py-0 px-3">
+												<input class="form-check-input border-black" type="checkbox">
+												<label class="form-check-label fw-bold" for="selectAllGroups">Select All</label>
+											</div>
+										</li>
+										<li><hr class="dropdown-divider"></li>
+										@* <div id="groupList"> *@
+										@foreach (var group in Model.groups)
+										{
+											// Split the name into words
+											var words = group.Name.Split(' ');
+											var displayName = string.Join(" ", words.Take(2));
+											if (words.Length > 2)
+											{
+												displayName += "...";
+											}
+
+												<li class="group-item">
+													<div class="form-check py-0 px-3">
+														<input class="form-check-input group-checkbox border-black"
+															   type="checkbox"
+															   name="GroupIds"
+															   value="@group.Id"
+															   id="group_@group.Id">
+														<label class="form-check-label" for="group_@group.Id">@displayName</label>
+													</div>
+												</li>
+										}
+
+										@* </div> *@
+								</ul>
+							</div>
+						</div>
+
+							@* </div> *@
+
+							@* </div> *@
+
+						<!-- Password -->
+							@* <div class="col-md-3 d-flex align-items-center"> *@
+							@*     <label for="editPassword" class="me-2" style="width: 140px;">Password:</label> *@
+							@*     <input class="form-control rounded-1 border-black" type="password" id="editPassword" name="Password"> *@
+							@* </div> *@
+
+						<!-- Confirm Password -->
+							@* <div class="col-md-4 d-flex align-items-center"> *@
+							@*     <label for="editConfirmPassword" class="me-2" style="width: 249px;">Confirm Password:</label> *@
+							@*     <input class="form-control rounded-1 border-black" type="password" id="editConfirmPassword" name="ConfirmPassword"> *@
+							@* </div> *@
+
+				</div>
+
+
+
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="submit" form="editUserForm" class="btn btn-secondary ">Update</button>
+					<button type="button" class="btn bg-secondary text-light " data-bs-dismiss="modal">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal fade" id="editPasswordModal" tabindex="-1" aria-labelledby="editBrandModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-l">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Edit User</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div style="display: flex; align-items: start; gap: 10px;" class="col-3">
+						<label for="nameInput" style="min-width: 64px; margin: 0;">UserId</label>
+						<input class="swal2-input rounded-1" id="userId" style="border:black !important" readonly>
+					</div>
+
+					<div class="row my-2">
+						<div class="col-md-9 d-flex align-items-center">
+							<label for="editPassword" class="me-2" style="width: 140px;">Password:</label>
+							<input class="form-control rounded-1 border-black" type="password" id="editPassword" name="Password">
+						</div>
+
+					</div>
+					<div class="row my-2">
+
+
+						<div class="col-md-9 d-flex align-items-center">
+							<label for="editConfirmPassword" class="me-2" style="width: 249px;">Confirm Password:</label>
+							<input class="form-control rounded-1 border-black" type="password" id="editConfirmPassword"  name="ConfirmPassword">
+						</div>
+
+					</div>
+
+					</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary " id="changePassword">Change Password</button>
+					<button type="button" class="btn bg-secondary text-light " data-bs-dismiss="modal">Cancel</button>
+				</div>
+				</div>
+			</div>
+	</div>
+</div>
+@section Scripts {
+
+
+		<!-- Bootstrap 5 -->
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+		<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+		<script src="~/js/user.js"></script>
+}

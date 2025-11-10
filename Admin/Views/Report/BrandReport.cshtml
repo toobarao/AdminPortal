@@ -1,0 +1,121 @@
+﻿@model List<BrandReportViewModel>
+@{
+    ViewBag.Title = "Report Management";
+}
+    @section Styles{
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css" />
+
+
+    }
+<!-- DataTables CSS -->
+
+<div class="row my-0 mx-3">
+    @{
+        var today = DateTime.Now.ToString("yyyy-MM-dd");
+    }
+    <div class="col-1">
+        <label for="fromDate" class="form-label">From Date</label>
+        <input type="date" class="form-control border-black" id="fromDate" value="@today" />
+    </div>
+    <div class="col-1">
+        <label for="toDate" class="form-label">To Date</label>
+        <input type="date" class="form-control border-black" id="toDate" value="@today" />
+    </div>
+    <div class="col-2">
+        <label for="defaultSelect">Select Report Name</label>
+        <select class="form-select form-control border-black mt-2" id="defaultSelect">
+            <option value="Program with BM">Program with BM</option>
+            <option value="Brands">Brands</option>
+           
+          
+            <option value="Unknown [Company/Agency]">Unknown [Company/Agency]</option>
+            <option value="Compaign Relaunch">Compaign Relaunch</option>
+           
+            <option value="TVC Alert Summary">TVC Alert Summary</option>
+           
+            <option value="Kantaar Logs Upload">Kantaar Logs Upload</option>
+            <option value="Non-Benchmark Ads/Program">Non-Benchmark Ads/Program</option>
+        </select>
+    </div>
+    <div class="col-2">
+        <button type="button" class="btn btn-secondary  w-60 mt-4 mb-1" id="generateReport">Generate Report</button>
+      
+
+    </div>
+    
+  
+</div>
+<div class="row my-2 mx-3 d-none" id="tvc-alert">
+    <div class="col-1  ">
+        <label for="benchmarkDate" class="form-label">Working Date</label>
+        <input type="date" class="form-control border-black" id="tworkingDate" value="@today" />
+    </div>
+    <div class="col-9">
+    </div>
+</div>
+<div class="row my-2 mx-3 d-none" id="compaignRelaunch">
+    <div class="col-1  ">
+        <label for="benchmarkDate" class="form-label">Working Date</label>
+        <input type="date" class="form-control border-black" id="workingDate" value="@today" />
+    </div>
+    <div class="col-9">
+
+    </div>
+    </div>
+<div class="row my-2 mx-3 d-none" id="kantaarlogs">
+    <div class="col-2 " >
+        <label for="benchmarkDate" class="form-label">Transmission Month</label>
+        <input type="date" class="form-control border-black" id="transmissionmonth" value="@today" />
+    </div>
+    <div class="col-9">
+      
+    </div>
+</div>
+<div class="row my-2 mx-3  d-none" id="nonBenchmarkOptions">
+    <div class="col-1">
+        <label for="benchmarkDate" class="form-label">Transmission Date</label>
+        <input type="date" class="form-control border-black" id="transDate" value="@today" />
+    </div>
+    <div class="col-3 d-flex align-items-end mt-4 ">
+        <div class="form-check me-3">
+            <input class="form-check-input border-black" type="radio" name="benchmarkType" id="adsRadio" value="ads" checked />
+            <label class="form-check-label" for="adsRadio">Ads</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input border-black" type="radio" name="benchmarkType" id="programRadio" value="program" />
+            <label class="form-check-label" for="programRadio">Program</label>
+        </div>
+    </div>
+</div>
+
+<div class="row m-0 mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title" id="ReportHeader"> </h4>
+
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables" class="display table table-striped table-hover table-bordered" style="width:100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+     
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.flash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="~/js/report.js"></script>
+}

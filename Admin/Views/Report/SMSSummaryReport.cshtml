@@ -1,0 +1,87 @@
+﻿@model List<SMSSummary>
+
+@{
+    ViewBag.Title = "Report Management";
+}
+@section Styles{
+    <style>
+        .table thead th {
+            text-align: center !important;
+            padding: 0 !important;
+            height: 40px;
+        }
+    </style>
+}
+<div class="row m-0">
+
+
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title">SMS Report Summary </h4>
+
+
+                </div>
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table table-hover table-bordered ">
+                        <thead class="bg-dark">
+                            <tr>
+                                <th class="text-light">Year</th>
+                                <th class="text-light">Month</th>
+                                <th class="text-light">TVCSMS</th>
+                                <th class="text-light">CableSMS</th>
+                                <th class="text-light">TotalSMS</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var sms in Model)
+                            {
+                              
+                                <tr >
+                                    <td>
+                                        @sms.Year
+                                    </td>
+                                    <td>@sms.Month</td>
+                                    <td>
+                                       @sms.TVCSms
+                                    </td>
+                                    <td>
+                                     @sms.CableSms
+                                    </td>
+                                    <td>@sms.TotalSms</td>
+
+                                </tr>
+                            }
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+    $(document).ready(function () {
+      $("#basic-datatables").DataTable({
+      scrollY: '60vh',         // ✅ Enables vertical scrolling
+        scrollCollapse: true,
+        autoWidth:true,// ✅ Optional: collapses height if fewer rows
+        ordering: false,
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100]
+      
+      });
+  
+  
+    });
+</script>

@@ -1,0 +1,419 @@
+﻿<script src="~/assets/js/plugin/datatables/datatables.min.js"></script>
+@model ProgramViewModel;
+@{
+    ViewBag.Title = "Program Management";
+}
+<div class="row mx-2">
+
+</div>
+<div class="row m-0">
+
+
+
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap ">
+                    <h4 class="card-title">Program</h4>
+                  
+                </div>
+                <div class="row">
+
+
+                    <div class="col-3">
+                        <div class="form-group form-show-notify row">
+                            <div class="col-lg-4 col-md-2 col-sm-3 text-start px-0">
+                                <label class="mt-1">Select Program Type:</label>
+                            </div>
+                            <div class="col-lg-5 col-md-8 col-sm-7 px-0">
+                                <select class="form-select input-fixed border-black" 
+                                        id="programTypeSelect">
+                                    <option value="">--select programtype--</option>
+                                    @foreach (var programType in Model.programTypes)
+                                    {
+                                        <option value="@programType.Id">@programType.Name</option>
+
+                                    }
+
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-3">
+                        <div class="form-group form-show-notify row">
+                            <div class="col-lg-4 col-md-2 col-sm-3 text-start px-0">
+                                <label class="mt-1">Select Channel:</label>
+                            </div>
+                            <div class="col-lg-5 col-md-8 col-sm-7 px-0">
+                                <select class="form-select input-fixed border-black"
+                                        id="channelSelect">
+                                    <option value="">--select channel--</option>
+                                    @foreach (var channel in Model.channels)
+                                    {
+                                        <option value="@channel.Id">@channel.Name</option>
+                                    }
+
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-3">
+                        <div class="form-group form-show-notify row">
+                            <div class="col-lg-4 col-md-2 col-sm-3 text-start px-0">
+                                <label class="mt-1">Select WeekDays :</label>
+                            </div>
+                            <div class="col-lg-5 col-md-8 col-sm-7 px-0">
+                                <select class="form-select input-fixed border-black"
+                                        id="weekDays">
+                                    <option value="">--select weekday--</option>
+                                    @foreach (var weekDays in Model.AllWeekDays)
+                                    {
+                                        <option value="@weekDays">@weekDays</option>
+                                    }
+
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-2">
+                        <button class="btn btn-secondary   " id="loadprogramBtn" >Load program</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-8">
+                      
+                    </div>
+                   
+                    
+                </div>
+
+
+            </div>
+            <div class="row mx-2">
+                <div class="col-4">
+
+                    <div class="d-flex align-items-center ms-auto gap-3">
+                        <div class="d-flex align-items-center">
+                            <label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+                            <select id="status-filter" class="form-select border-black" style="width: 200px;">
+                                <option value="all">All</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary ms-auto text-light" id="addprogrambtn">
+                            <i class="fa fa-plus"></i>
+                            Add program
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table  table-hover table-bordered table-responsive">
+                        <thead class="bg-dark text-light">
+
+                            <tr >
+                                <th  class="text-light" >Program Id</th>
+                                <th class="text-light">Channel </th>
+                                <th class="text-light">Week Days</th>
+                                <th class="text-light">Program Type</th>
+                                <th class="text-light">Program Name</th>
+                                <th class="text-light">Created On</th>
+                                <th class="text-light">Modified On</th>
+                                <th class="text-light">Active</th>
+                                <th class="text-light">Actions</th>
+                            </tr>
+
+
+                        </thead>
+
+                        @* <tbody> *@
+                        @*     @foreach (var program in Model.ProgramList) *@
+
+                        @*     { *@
+                        @*         var isActive = Convert.ToInt32(program.isActive) == 1; *@
+                        @*         <tr data-status="@(isActive ? "active" : "inactive")"> *@
+                        @*             <td>@program.Id</td> *@
+                        @*             <td>@program.channel.Name</td> *@
+                        @*             <td>@program.weekDay</td> *@
+                        @*             <td>@program.programType.Name</td> *@
+                        @*             <td>@program.Name</td> *@
+                        @*             <td>@program.CreatedOn.ToString("yyyy-MM-dd")</td> *@
+                        @*             <td>@program.ModifiedOn.ToString("yyyy-MM-dd")</td> *@
+                        @*             <td> *@
+                        @*                 <div class="form-check"> *@
+                        @*                     <input class="form-check-input" *@
+                        @*                            type="checkbox" *@
+                        @*                            disabled *@
+                        @*                     @(Convert.ToInt32(program.isActive) == 1 ? "checked" : "") *@
+                        @*                            id="checkChecked" *@
+                        @*                            style="border: 2px solid #6c757d" /> *@
+                        @*                 </div> *@
+                        @*             </td> *@
+                        @*             <td> *@
+                        @*                 <button class="btn btn-secondary edit-program-btn" *@
+                        @*                         data-id="@program.Id" *@
+                        @*                         data-name="@program.Name" *@
+                        @*                         data-channel="@program.channel.Id" *@
+                        @*                         data-programtype="@program.programType.Id" *@
+                        @*                         data-weekday="@program.weekDay" *@
+                        @*                         data-active="@program.isActive.ToString().ToLower()"> *@
+                        @*                     <i class="fas fa-edit"></i>  *@
+                        @*                     Edit *@
+                        @*                 </button> *@
+
+                        @*             </td> *@
+                        @*         </tr> *@
+
+                        @*     } *@
+
+                        @* </tbody> *@
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+</div>
+<div class="modal fade" id="addprogramModal" tabindex="-1" aria-labelledby="addProgramModalLabel" data-bs-focus="false">
+    <div class="modal-dialog modal-xl">
+        <!-- or modal-lg -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add program</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addprogramForm" method="post">
+
+
+
+                    <div class="row ">
+
+
+                        <div class="col-4">
+                            <div class="form-group form-show-notify row">
+                                <div class="col-lg-5 col-md-2 col-sm-3 text-start">
+                                    <label class="mt-1">Select Program Type:</label>
+                                </div>
+                                <div class="col-lg-5 col-md-8 col-sm-7">
+                                    <select class="form-select input-fixed" name="programtypeid"
+                                            id="iprogramTypeSelect">
+                                        @foreach (var program in Model.programTypes)
+                                        {
+                                            <option value="@program.Id">@program.Name</option>
+
+                                        }
+
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-2 col-sm-2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="form-group form-show-notify row">
+                                <div class="col-lg-5 col-md-2 col-sm-3 text-end">
+                                    <label class="mt-1">Select Channel :</label>
+                                </div>
+                                <div class="col-lg-5 col-md-8 col-sm-7">
+                                    <select class="form-select input-fixed" name="channelid"
+                                            id="ichannelSelect">
+                                        @foreach (var channel in Model.channels)
+                                        {
+                                            <option value="@channel.Id">@channel.Name</option>
+                                        }
+
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-2 col-sm-2">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group form-show-notify row">
+                                <div class="col-lg-5 col-md-2 col-sm-3 text-end">
+                                    <label class="mt-1">Select WeekDays :</label>
+                                </div>
+                                <div class="col-lg-5 col-md-8 col-sm-7">
+                                    <select class="form-select input-fixed" name="weekday"
+                                            id="weekDays">
+                                        @foreach (var weekDays in Model.AllWeekDays)
+                                        {
+                                            <option value="@weekDays">@weekDays</option>
+                                        }
+
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-2 col-sm-2">
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    </div>
+                    <div class="row">
+
+                        <div style="display: flex; align-items: center; gap: 10px;" class="col-4">
+                            <label for="nameInput" style="min-width: 100px; margin: 0;">Program Name</label>
+                            <input class="swal2-input border-black" placeholder="Enter program name" style="flex: 1; margin: 0;" name="Name">
+                        </div>
+
+
+                        <div class="col-2">
+                            <div class="mt-3">
+                                <input type="checkbox" style="width: 18px; height: 18px;" name="isActive" id="addisActive">
+                                <label for="active" style="margin: 0;">Active</label>
+                            </div>
+
+                        </div>
+                        <div class="col-2">
+                        </div>
+                        <div class="col-4"></div>
+                    </div>
+                </form>
+
+
+
+
+
+            </div>
+            <div class="modal-footer">
+                <button type="submit" form="addprogramForm" class="btn btn-secondary">Add</button>
+                <button type="button" class="btn bg-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Edit Brand Modal -->
+<div class="modal fade" id="editProgramModal" tabindex="-1" aria-labelledby="editProgramModalLabel" data-bs-focus="false">
+    <div class="modal-dialog modal-xl">
+        <!-- or modal-lg -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit program</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editProgramForm">
+
+                    <div class="row">
+                        <div class="col-4">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label for="workstationId" style="min-width: 120px; margin: 0;">Program ID</label>
+                                <input id="eworkstationId" name="Id" class="swal2-input" readonly style="flex: 1; margin: 0;">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 10px;" class="col-4">
+                            <label for="nameInput" style="min-width: 100px; margin: 0;">Program Name</label>
+                            <input class="swal2-input" placeholder="Enter program name" style="flex: 1; margin: 0;" name="Name">
+                        </div>
+
+
+                        <div class="col-4">
+                            <div class="mt-3">
+                                <input type="checkbox" style="width: 18px; height: 18px;" name="isActive" id="editisActive">
+                                <label for="active" style="margin: 0;">Active</label>
+                            </div>
+
+                        </div>
+                       
+                    </div>
+
+                    <div class="row ">
+
+
+                        <div class="col-4">
+                            <div class="form-group form-show-notify row">
+                                <div class="col-lg-5 col-md-2 col-sm-3 text-end">
+                                    <label class="mt-1">Select Program Type:</label>
+                                </div>
+                                <div class="col-lg-5 col-md-8 col-sm-7">
+                                    <select class="form-select input-fixed" name="ProgramTypeId"
+                                            id="eprogramTypeSelect">
+                                        @foreach (var program in Model.programTypes)
+                                        {
+                                            <option value="@program.Id">@program.Name</option>
+
+                                        }
+
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-2 col-sm-2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="form-group form-show-notify row">
+                                <div class="col-lg-5 col-md-2 col-sm-3 text-end">
+                                    <label class="mt-1">Select Channel :</label>
+                                </div>
+                                <div class="col-lg-5 col-md-8 col-sm-7">
+                                    <select class="form-select input-fixed" name="ChannelId"
+                                            id="echannelSelect">
+                                        @foreach (var channel in Model.channels)
+                                        {
+                                            <option value="@channel.Id">@channel.Name</option>
+                                        }
+
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-2 col-sm-2">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group form-show-notify row">
+                                <div class="col-lg-5 col-md-2 col-sm-3 text-end">
+                                    <label class="mt-1">Select WeekDay :</label>
+                                </div>
+                                <div class="col-lg-5 col-md-8 col-sm-7">
+                                    <select class="form-select input-fixed" name="WeekDay"
+                                            id="eweekDays">
+                                        @foreach (var weekDays in Model.AllWeekDays)
+                                        {
+                                            <option value="@weekDays">@weekDays</option>
+                                        }
+
+                                    </select>
+                                </div>
+                                <div class="col-lg-2 col-md-2 col-sm-2">
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+                </form>
+
+
+
+
+
+            </div>
+            <div class="modal-footer">
+                <button type="submit" form="editProgramForm" class="btn btn-secondary">Update</button>
+                <button type="button" class="btn bg-secondary text-light" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="~/js/program.js"></script>
+}

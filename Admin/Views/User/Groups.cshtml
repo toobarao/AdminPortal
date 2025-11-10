@@ -1,0 +1,107 @@
+﻿@model List<Groups>;
+@{
+    ViewBag.Title = "User Management";
+}
+<div class="row m-0">
+   
+  
+    
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title">Group  </h4>
+                    <div class="d-flex align-items-center ms-auto gap-3">
+
+                       
+                       
+                    </div>
+                </div>
+               
+            </div>
+            <div class="row mx-2">
+                <div class="col-3">
+                    <div class="d-flex align-items-center">
+                        <label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+                        <select id="status-filter" class="form-select border-black" style="width: 200px;">
+                            <option value="all">All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+
+
+                </div> 
+                <div class="col-2">
+                    <button class="btn btn-secondary  ms-auto" id="add-group-btn">
+                        <i class="fa fa-plus"></i>
+                        Add Group
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table  table-hover table-bordered table-responsive">
+                        <thead class="bg-dark">
+                            <tr>
+                                <th class="text-light" >Group Id</th>
+                                <th class="text-light">Group Name</th>
+                                <th class="text-light">Created On</th>
+                                <th class="text-light">Modified On</th>
+                                <th class="text-light">Active</th>
+                                <th class="text-light">Actions</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var group in Model)
+                            {
+                                var isActive = Convert.ToInt32(group.isActive) == 1;
+                                <tr data-status="@(isActive ? "active" : "inactive")">
+                                    <td>@group.Id</td>
+                                    <td >@group.Name</td>
+                                    <td>@group.CreatedOn.ToString("yyyy-MM-dd")</td>
+                                    <td>@group.ModifiedOn?.ToString("yyyy-MM-dd")</td>
+
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   disabled
+                                            @(Convert.ToInt32(group.isActive) == 1 ? "checked" : "")
+                                                   id="checkChecked"
+                                                   style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-secondary edit-group-btn"
+                                                data-id="@group.Id"
+                                                data-name="@group.Name"
+                                                data-active="@group.isActive.ToString().ToLower()">
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                            
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    
+</div>
+@section Scripts{
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="~/js/group.js"></script>
+
+}

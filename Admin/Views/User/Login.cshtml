@@ -1,0 +1,80 @@
+﻿@{
+	Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+	<link href="~/assets/css/login.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center align-items-center" style="height: 100vh;">
+            <div class="col-12 col-md-4">
+                <form class="tvreporting_loginform" method="post"  asp-controller="User" asp-action="Login">
+                    <!-- ✅ Updated logo path -->
+                    <img class="tvreporting_mainlogo" src="~/assets/img/kaiadmin/logo.png" alt="Logo" class="d-block mx-auto mb-4">
+
+                    <input type="text" name="username" placeholder="Username" required >
+                    <input type="password" name="password" placeholder="Password" required >
+                    <button class="tvreporting_loginbtn" type="submit">Sign In</button>
+                  
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+@* <div class="container mt-5"> *@
+@* 	<form asp-controller="User" asp-action="Login" method="post"> *@
+@* 	<div class="row"> *@
+@* 		<div class="col-3"></div> *@
+@* 		<div class="col-6"> *@
+
+@* 			<div class="card card-secondary mt-5"> *@
+
+@* 				<div class="card-body skew-shadow"> *@
+@* 					<h1 class="text-center">Login</h1> *@
+@* 					<div class="form-group"> *@
+@* 						<label for="email2" class="text-light">Username</label> *@
+@* 						<input type="text" class="form-control" id="email2" placeholder="Enter Username" name="username"> *@
+						
+@* 					</div> *@
+					
+@* 					<div class="form-group"> *@
+@* 						<label for="password" class="text-light">Password</label> *@
+@* 						<input type="password" class="form-control" id="password" placeholder="Password" name="password"> *@
+@* 					</div> *@
+@* 					<br/> *@
+@* 					<div class="form-group"> *@
+
+@* 						<button class="btn btn-light text-secondary form-control" type="submit"> *@
+@* 								Login *@
+@* 							</button> *@
+						
+						
+@* 					</div> *@
+@* 					<br/> *@
+					
+@* 				</div> *@
+
+@* 			</div> *@
+@* 		</div> *@
+@* 		<div class="col-3"></div> *@
+@* 	</div> *@
+@* 	</form> *@
+@* </div> *@
+   
+   
+</body>
+</html>
+
+
+
+

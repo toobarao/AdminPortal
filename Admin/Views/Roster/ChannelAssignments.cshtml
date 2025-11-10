@@ -1,0 +1,232 @@
+﻿@model AssignChannelViewModel;
+@{
+	ViewBag.Title = "Channel Assignments";
+}
+@section Styles{
+	<style>
+		.table thead th {
+			text-align: center !important;
+			padding: 0 !important;
+			height: 40px;
+		}
+		/* table.dataTable thead th, */
+		/* table.dataTable tbody td { */
+		/* 	white-space: nowrap; /* prevents wrapping issues */ */
+		/* 	text-align: left; */
+		/* } */
+
+	</style>
+}
+
+<div class="row m-0">
+
+
+	<div class="col-md-12">
+		<div class="card">
+			<div class="card-header">
+				<div class="d-flex align-items-center justify-content-between flex-wrap">
+					<h4 class="card-title">Assigned Channels </h4>
+
+
+				</div>
+
+			</div>
+			<div class="row mx-2 ">
+				<div class="col-3">
+					<div class="d-flex align-items-center">
+						<label for="status-group" class="form-label me-2 mb-0">Filter by Channel:</label>
+						<select id="status-group" class="form-select border-black" style="width: 200px;">
+							<option value="">All</option>
+							@foreach (var channel in Model.channels)
+							{
+								<option value="@channel.Id">@channel.Name</option>
+							}
+						</select>
+					</div>
+				</div>
+			</div>
+			<div class="card-body">
+				<div class="table-responsive">
+					<table id="basic-datatables"
+						   class="display table  table-hover table-bordered ">
+						<thead class="bg-dark">
+							<tr>
+
+								<th class="text-light">User Name</th>
+								<th class="text-light">Channel Name</th>
+
+								<th class="text-light">Actions</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							@foreach (var user in Model.assignChannelModels)
+							{
+
+								<tr>
+									<td>
+										@user.UserName
+									</td>
+									<td>
+										@{
+											var channels = user.ChannelNames.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+
+											int previewLimit = 36; // 3 lines * 15 channels
+											int chunkSize = 12;
+
+											// Decide how many to preview (max 45)
+											var previewChannels = channels.Take(previewLimit).ToArray();
+
+											// Full list for modal
+											var allChannels = string.Join(", ", channels);
+										}
+
+										@for (int i = 0; i < previewChannels.Length; i += chunkSize)
+										{
+											var chunk = previewChannels.Skip(i).Take(chunkSize);
+											@string.Join(", ", chunk)
+
+											<br />
+										}
+
+										@* Show "View More" button only if user has more than 45 channels *@
+										@if (channels.Length > previewLimit)
+										{
+											<button type="button"
+													class="btn btn-link p-0 show-channels"
+													style="color: mediumpurple !important"
+													data-channels="@allChannels"
+													data-user="@user.UserName">
+												View More
+											</button>
+										}
+									</td>
+
+									<td>
+										<button class="btn btn-secondary edit-channels" data-id="@user.UserId" data-name="@user.UserName" data-channel-id="@user.ChannelIds">
+											<i class="fas fa-edit"></i>
+											Edit
+										</button>
+									</td>
+
+								</tr>
+							}
+
+
+
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="modal fade" id="channelsModal" tabindex="-1">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">User Channels</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<div id="channelsContent"
+						 style="max-height: 400px; overflow-y: auto; white-space: normal;"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal fade" id="editChannelModal" tabindex="-1" aria-labelledby="addCompanyModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg ">
+			<!-- or modal-lg -->
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Assign Channels</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form id="editChannelForm">
+
+
+						<div class="container">
+							<input type="text" name="userId" readonly hidden id="userId" />
+
+
+							<div class="row">
+								<div style="display: flex; align-items: start; gap: 10px;" class="col-3">
+									<label for="nameInput" style="min-width: 90px; margin: 0;">User Name:</label>
+									<input class="swal2-input" style="flex: 1; margin: 0;" name="userName" id="userName" readonly>
+								</div>
+
+								<div class="col-9 d-flex align-items-start gap-2 position-relative">
+									<!-- Label -->
+									<div class="col-lg-5 col-md-3 col-sm-4 text-end">
+										<label class="mt-2">Select Channels:</label>
+									</div>
+
+									<!-- Fake Select Box -->
+									<div class="dropdown" style="min-width: 250px;">
+										<button class="form-select text-start" type="button" id="channelDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+											Select Channels
+										</button>
+
+										<!-- Dropdown Menu with Search and Checkboxes -->
+										<ul class="dropdown-menu p-3 border" style="max-height: 300px; overflow-y: auto; width: 100%;" aria-labelledby="channelDropdown">
+											<!-- Search box -->
+											<li class="mb-2 px-2">
+												<input type="text" id="channelSearch" class="form-control form-control-sm" placeholder="Search channels...">
+											</li>
+
+											<!-- Select All checkbox -->
+											<li>
+												<div class="form-check px-2 py-0">
+													<input class="form-check-input border-black" type="checkbox" id="selectAllChannels">
+													<label class="form-check-label fw-bold" for="selectAllChannels">Select All</label>
+												</div>
+											</li>
+											<li><hr class="dropdown-divider"></li>
+
+											<!-- Channel List -->
+											<div id="channelList">
+												@foreach (var channel in Model.channels)
+												{
+												<li class="channel-item">
+													<div class="form-check px-2 py-0">
+														<input class="form-check-input channel-checkbox border-black"
+															   type="checkbox"
+															   name="channelIds"
+															   value="@channel.Id"
+															   id="channel_@channel.Id">
+														<label class="form-check-label" for="channel_@channel.Id">
+																@channel.Name
+														</label>
+													</div>
+												</li>
+												}
+
+										</ul>
+									</div>
+								</div>
+
+
+							</div>
+						</div>
+					</form>
+
+				</div>
+				<div class="modal-footer">
+					<button type="submit" form="addChannelForm" id="channelAssign" class="btn btn-secondary">Assign</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+@section Scripts {
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+	<script src="~/js/channel_assign.js"></script>
+	
+
+}

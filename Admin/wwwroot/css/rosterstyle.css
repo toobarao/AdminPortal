@@ -1,0 +1,66 @@
+﻿.roster-table th,
+.roster-table td {
+    white-space: nowrap;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.sticky-col {
+    position: sticky;
+    background-color: grey !important;
+    z-index: 2;
+}
+
+.first-col {
+    left: 0;
+    width: 170px;
+    min-width: 170px;
+    max-width: 190px;
+/*    background-color: black !important;
+    color:white !important ;*/
+    z-index: 3;
+}
+
+.second-col {
+    left: 150px;
+    width: 310px;
+/*    background-color: black !important;
+    color: white !important;*/
+    min-width: 310px;
+    max-width: 350px;
+        background-color: grey !important;
+    z-index: 3;
+}
+.row1 {
+    position: sticky;
+    top: 0;
+    background-color: grey !important;
+    z-index: 5;
+}
+.row2 {
+    position: sticky;
+    top: 40px;
+    background-color: grey !important;
+    z-index: 4;
+}
+/*.roster-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: grey !important;
+    z-index: 5;
+}*/
+
+.roster-scroll-container {
+    overflow-x: auto;
+    overflow-y: auto;
+}
+.nav-link:hover .nav-link:focus {
+    color: black !important;
+}
+.nav-link{
+    color:black;
+}
+   
+    .active{
+        color:red !important ;
+    }

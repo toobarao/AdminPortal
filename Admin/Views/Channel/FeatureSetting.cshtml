@@ -1,0 +1,88 @@
+﻿@model FeatureSettingViewModel;
+@{
+    ViewBag.Title = "Channel Management";
+}
+<div class="row m-0">
+
+
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title">FeatureSetting Management </h4>
+                    <div class="d-flex align-items-center ms-auto gap-3">
+
+                       
+
+                       
+                    </div>
+                </div>
+
+            </div>
+            <div class="row mx-2">
+               
+                <div class="col-2">
+                    <button class="btn btn-secondary btn-round ms-auto" id="add-FeatureSetting-btn">
+                        <i class="fa fa-plus"></i>
+                        Add FeatureSetting
+                    </button>
+                </div>
+
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table  table-hover table-bordered table-responsive">
+                        <thead class="bg-dark">
+                            <tr>
+                                <th class="text-light">Id</th>
+                                <th class="text-light">Feature PC</th>
+                                <th class="text-light">Folder</th>
+                                <th class="text-light">Actions</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var FeatureSetting in Model.FeatureSetting)
+                            {
+                               
+                                <tr >
+                                    <td>
+                                        @FeatureSetting.Id
+                                    </td>
+                                    <td>@FeatureSetting.workstation.Name</td>
+                                         <td>@FeatureSetting.Folder</td>
+                                    
+                                    <td>
+                                        <button class="btn btn-secondary edit-FeatureSetting-btn"
+                                                data-id="@FeatureSetting.Id"
+                                              data-path="@FeatureSetting.Path"
+                                                data-pc="@FeatureSetting.workstation.Id"
+                                                data-folder="@FeatureSetting.Folder">
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+@section Scripts{
+    <script>
+        window.workstations = @Html.Raw(Json.Serialize(Model.workStationsList));
+    </script>
+   
+<script src="~/js/featuresetting.js"></script>
+
+}

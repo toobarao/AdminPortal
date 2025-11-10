@@ -1,0 +1,480 @@
+﻿@model ChannelConfigViewModel;
+@{
+    ViewBag.Title = "Channel Management";
+}
+
+
+<div class="row m-0">
+
+
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <h4 class="card-title">Channel Configuration Management </h4>
+                    <div class="d-flex align-items-center ms-auto gap-3">
+
+                      
+
+                       
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-4">
+                    <div class="d-flex align-items-center">
+                        <label for="status-filter" class="form-label me-2 mb-0">Filter by Status:</label>
+                        <select id="status-filter" class="form-select" style="width: 200px;">
+                            <option value="all">All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-2">
+                    <button class="btn btn-secondary btn-round ms-auto" id="add-channel-btn">
+                        <i class="fa fa-plus"></i>
+                        Add Channel
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="basic-datatables"
+                           class="display table  table-hover table-bordered table-responsive">
+                        <thead class="bg-dark">
+                            <tr>
+                                <th class="text-light">Channel Id</th>
+                                <th class="text-light">Channel Name</th>
+                                <th class="text-light" scope="col">Backup</th>
+                                <th class="text-light" scope="col">Features</th>
+                                <th class="text-light" scope="col">FTP</th>
+                                <th class="text-light" scope="col">Production</th>
+                                <th class="text-light" scope="col">Redundant</th>
+                                <th class="text-light" scope="col">FeatureArchive</th>
+                                <th class="text-light" scope="col">ML</th>
+
+                                <th class="text-light" scope="col">Active</th>
+                                <th class="text-light">Actions</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var channel in Model.ChannelConfig)
+                            {
+                                var isActive = Convert.ToInt32(channel.isActive) == 1;
+                                <tr data-status="@(isActive ? "active" : "inactive")">
+                                    <td>
+                                        @channel.Id
+                                    </td>
+                                    <td>@channel.Name</td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isBackup) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isFeatures) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isFTP) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isProduction) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isRedundant) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isFeatureArchive) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isML) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                            type="checkbox"
+                                            disabled
+                                            @(Convert.ToInt32(channel.isActive) == 1 ? "checked" : "")
+                                            id="checkChecked"
+                                            style="border: 2px solid #6c757d" />
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <button class="btn btn-secondary edit-channel-btn"
+                                        data-id="@channel.Id"
+                                        data-name="@channel.Name"
+                                        data-recordingpath="@channel.recordingPath"
+                                        data-chananeltype="@channel.channelTypeId"
+                                        data-workstation="@channel.workstationId"
+                                        data-channelnetwork="@channel.channelNetworkId"
+                                        data-channelfamily="@channel.channelFamilyId"
+                                        data-active="@channel.isActive.ToString().ToLower()"
+                                        data-feature="@channel.isFeatures.ToString().ToLower()"
+                                        data-featurearchive="@channel.isFeatureArchive.ToString().ToLower()"
+                                        data-redundant="@channel.isRedundant.ToString().ToLower()"
+                                        data-production="@channel.isProduction.ToString().ToLower()"
+                                        data-ml="@channel.isML.ToString().ToLower()"
+                                        data-backup="@channel.isBackup.ToString().ToLower()"
+                                        data-ftp="@channel.isFTP.ToString().ToLower()"
+                                        >
+                                            Edit
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<div class="modal fade" id="editChannelModal" tabindex="-1" aria-labelledby="addChannelModalLabel" aria-hidden="true" data-bs-focus="false">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Channel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editChannelForm">
+                <div class="modal-body">
+                    <div class="container my-4">
+
+                        <!-- Channel Name -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="name" class="form-label mb-0" style="min-width: 120px;">Channel Id</label>
+                                    <input id="id" name="Id" class="form-control border border-dark" readonly/>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Channel Name -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="name" class="form-label mb-0" style="min-width: 120px;">Channel Name</label>
+                                    <input id="name" name="Name" class="form-control border border-dark" placeholder="Enter channel name" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Workstation Dropdown -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;">Workstation</label>
+                                    <select id="workstation" name="workstationId" class="form-select border border-dark" required>
+                                        @foreach (var workstation in Model.WorkstationList)
+                                        {
+                                            <option value="@workstation.Id">@workstation.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;"> Channel Network</label>
+                                    <select id="network" name="channelNetworkId" class="form-select border border-dark" required>
+                                        @foreach (var channelNetwork in Model.ChannelNetworkList)
+                                        {
+                                            <option value="@channelNetwork.Id">@channelNetwork.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;">Channel Type</label>
+                                    <select id="channeltype" name="channelTypeId" class="form-select border border-dark" required>
+                                        @foreach (var workstation in Model.ChannelTypeList)
+                                        {
+                                            <option value="@workstation.Id">@workstation.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;">Channel Family</label>
+                                    <select id="channelfamily" name="channelFamilyId" class="form-select border border-dark">
+                                        @foreach (var family in Model.ChannelFamilyList)
+                                        {
+                                            <option value="@family.Id">@family.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Channel Name -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="name" class="form-label mb-0" style="min-width: 120px;">Recording Path</label>
+                                    <input id="recordingPath" name="RecordingPath" class="form-control border border-dark" placeholder="Enter recording path" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox Options -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex flex-wrap gap-3">
+                                    @* Apply form-check styling for consistent appearance *@
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="backup" name="isBackup">
+                                        <label class="form-check-label" for="backup">Backup</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="feature" name="isFeatures">
+                                        <label class="form-check-label" for="feature">Feature</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="ftp" name="isFTP">
+                                        <label class="form-check-label" for="ftp">FTP</label>
+                                    </div>
+                                    <div class="form-check" style="width: 24%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="production" name="isProduction">
+                                        <label class="form-check-label" for="production">Production</label>
+                                    </div>
+                                    <div class="form-check" style="width: 24%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="redundant" name="isRedundant">
+                                        <label class="form-check-label" for="redundant">Redundant</label>
+                                    </div>
+                                    <div class="form-check" style="width: 32%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="featurearchive" name="isFeatureArchive">
+                                        <label class="form-check-label" for="featurearchive">Feature Archive</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="ml" name="isML">
+                                        <label class="form-check-label" for="ml">ML</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="active" name="isActive">
+                                        <label class="form-check-label" for="active">Active</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer">
+                    <button type="submit" form="editChannelForm" class="btn btn-success">Update</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addChannelModal" tabindex="-1" aria-labelledby="addChannelModalLabel" aria-hidden="true" data-bs-focus="false">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Channel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addChannelForm">
+                <div class="modal-body">
+                    <div class="container my-4">
+
+                        <!-- Channel Name -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="name" class="form-label mb-0" style="min-width: 120px;">Channel Name</label>
+                                    <input id="name" name="Name" class="form-control border border-dark" required placeholder="Enter channel name" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Workstation Dropdown -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;">Workstation</label>
+                                    <select id="workstation" name="WorkstationId" class="form-select border border-dark">
+                                        @foreach (var workstation in Model.WorkstationList)
+                                        {
+                                            <option value="@workstation.Id">@workstation.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;"> Channel Network</label>
+                                    <select id="network" name="ChannelNetworkId" class="form-select border border-dark" required>
+                                        @foreach (var channelNetwork in Model.ChannelNetworkList)
+                                        {
+                                            <option value="@channelNetwork.Id">@channelNetwork.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                          <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;" >Channel Type</label>
+                                    <select id="workstation" name="ChannelTypeId" class="form-select border border-dark" required>
+                                        @foreach (var workstation in Model.ChannelTypeList)
+                                        {
+                                            <option value="@workstation.Id">@workstation.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="workstation" class="form-label mb-0" style="min-width: 120px;">Channel Family</label>
+                                    <select id="workstation" name="ChannelFamilyId" class="form-select border border-dark" required>
+                                        @foreach (var family in Model.ChannelFamilyList)
+                                        {
+                                            <option value="@family.Id">@family.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Channel Name -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center gap-3">
+                                    <label for="name" class="form-label mb-0" style="min-width: 120px;">Recording Path</label>
+                                    <input id="name" name="RecordingPath" required  class="form-control border border-dark" placeholder="Enter recording path" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Checkbox Options -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex flex-wrap gap-3">
+                                    @* Apply form-check styling for consistent appearance *@
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="backup" name="isBackup">
+                                        <label class="form-check-label" for="backup">Backup</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="feature" name="isFeatures">
+                                        <label class="form-check-label" for="feature">Feature</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="ftp" name="isFTP">
+                                        <label class="form-check-label" for="ftp">FTP</label>
+                                    </div>
+                                    <div class="form-check" style="width: 24%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="production" name="isProduction">
+                                        <label class="form-check-label" for="production">Production</label>
+                                    </div>
+                                    <div class="form-check" style="width: 24%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="redundant" name="isRedundant">
+                                        <label class="form-check-label" for="redundant">Redundant</label>
+                                    </div>
+                                    <div class="form-check" style="width: 32%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="featurearchive" name="isFeatureArchive">
+                                        <label class="form-check-label" for="featurearchive">Feature Archive</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="ml" name="isML">
+                                        <label class="form-check-label" for="ml">ML</label>
+                                    </div>
+                                    <div class="form-check" style="width: 23%;">
+                                        <input class="form-check-input border border-dark" type="checkbox" id="active" name="isActive">
+                                        <label class="form-check-label" for="active">Active</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer">
+                    <button type="submit" form="addChannelForm" class="btn btn-success">Add</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts{
+   <script>
+        window.workstations = @Html.Raw(Json.Serialize(Model.WorkstationList));
+       </script>
+  
+  
+    <script src="~/js/channelconfig.js"></script>
+
+}

@@ -1,0 +1,117 @@
+﻿@model RosterTableViewModel
+@{
+    Layout = null;
+}
+
+@if (Model!= null)
+{
+
+
+    <div class="row my-2">
+        <div class="col-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap ">
+                @{
+                    var monthTitle = Model.rosterInfo?.MonthTitle;
+                    string formattedMonthTitle = "";
+
+                    if (!string.IsNullOrEmpty(monthTitle) && DateTime.TryParse($"{monthTitle}-01", out var parsedDate))
+                    {
+                        formattedMonthTitle = parsedDate.ToString("MMMM yyyy");
+                    }
+                }
+                <h4 class="card-title">Set Roster Of @formattedMonthTitle</h4>
+
+            </div>
+        </div>
+        <div class="col-6">
+        </div>
+
+
+        <div class="col-2">
+            <div class="d-flex align-items-center justify-content-end flex-wrap ">
+                @if (Model.rosterInfo.isPosted.ToString().ToLower()=="false")
+                {
+                    <button type="submit" class="btn   my-3 mx-2 bg-success text-light" id="submitRosterBtn">Submit Roster</button>
+                }
+                @if (Model.rosterInfo.isPosted.ToString().ToLower() == "true")
+                {
+                    <button type="button" class="btn   my-3 bg-success text-light" id="closeRosterBtn">Close Roster</button>
+                }
+            </div>
+        </div>
+
+
+    </div>
+
+    <input type="hidden" id="rosterData" name="rosterData" />
+
+
+    <input type="text" class="d-none" id="isposted" value="@(Model.rosterInfo.isPosted?.ToString().ToLower() ?? "")" />
+    <input type="text" class="d-none" id="isclosed" value="@(Model.rosterInfo.isClosed?.ToString().ToLower() ?? "")" />
+    <input type="text" class="d-none" id="rostermonth" value="@Model.rosterInfo.MonthTitle" />
+    
+    
+    <div class="col-md-12">
+        <div class="roster-scroll-container" style="overflow: auto; max-height: 70vh;">
+            <table class="table  table-striped roster-table">
+                <thead class="bg-dark">
+                    <tr>
+                        <th class="sticky-col first-col text-light">Name</th>
+                        <th class="sticky-col second-col text-light">Channel Assigned</th>
+                        <th class="sticky-col second-col text-light">Transfer Channel</th>
+                        @* Dynamically generated date columns *@
+                        @{
+                            var count = Model.RosterTables.ElementAt(0).Duties.Count();
+                            for (int i = 1; i <= count; i++)
+                            {
+                                <th class="text-light">@i</th>
+                            }
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.RosterTables)
+                    {
+                        <tr data-userid="@item.Id">
+                            <td class="sticky-col first-col text-light">@item.Username</td>
+                            <td class="sticky-col second-col text-light">
+                                <button class="btn btn-secondary edit-channelassign-btn"
+                                        data-id="@item.Id"
+                                        type="button"
+                                        data-name="@item.Username">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                            <td class="sticky-col second-col text-light">
+                                <button class="btn btn-secondary edit-channeltransfer-btn"
+                                        data-id="@item.Id"
+                                        type="button"
+                                       >
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                            @for (int i = 0; i < item.Duties.Count(); i++)
+                            {
+                                var duty = item.Duties.ElementAt(i);
+                                if (duty == "R")
+                                {
+                                    <td class="duty-cell text-light bg-danger">@duty</td>
+
+                                }
+                                else
+                                {
+                                    <td class="duty-cell text-light  bg-success">@duty</td>
+                                }
+
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts{
+    <script src="~/js/roster.js" asp-append-version="true"></script>
+}

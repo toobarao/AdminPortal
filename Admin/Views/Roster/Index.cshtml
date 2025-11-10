@@ -1,0 +1,769 @@
+﻿@model RosterViewModel
+@using System.Text.Json
+@{
+	ViewBag.Title = "Roster Management";
+	var message = ViewBag.Message as string;
+}
+@section Styles {
+	<link href="~/css/rosterstyle.css" rel="stylesheet" />
+	<style>
+		/* .table-wrapper { */
+		/* 	max-height: 200px; /* Fixed body height */ */
+		/* 	overflow-y: auto; */
+		/* } */
+		.username-label {
+			display: inline-block;
+			max-width: 120px; /* adjust as needed */
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			vertical-align: middle;
+		}
+
+		.fixed-header {
+			border-collapse: collapse;
+			width: 100%;
+			table-layout: fixed; /* Force consistent column widths */
+		}
+
+			.fixed-header th,
+			.fixed-header td {
+				border: 1px solid #ccc;
+				padding: 8px;
+			}
+
+			/* Ensure header stays aligned */
+			.fixed-header thead,
+			.fixed-header tbody {
+				display: table;
+				width: 100%;
+				table-layout: fixed; /* Important for alignment */
+			}
+
+			/* Allow tbody to scroll without affecting thead */
+			.fixed-header tbody {
+				display: block;
+				max-height: 200px;
+				overflow-y: auto;
+			}
+
+			.fixed-header thead {
+				display: table;
+				width: calc(100% - 1em); /* Adjust for scrollbar */
+				table-layout: fixed;
+			}
+
+			#channelCards .card{
+				border:1px solid black !important;
+			}
+
+	</style>
+
+}
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+		
+
+			<div class="card-body">
+				<form asp-action="GenerateRoster" asp-controller="Roster" method="post" id="generateRoster">
+					<div class="row">
+
+						<div class="col-3">
+							<div class="form-group form-show-notify row">
+								<div class="col-lg-5 col-md-2 col-sm-3 text-start px-0">
+									<label class="mt-1">Select Month & Year:</label>
+								</div>
+								<div class="col-lg-5 col-md-8 col-sm-7 px-0">
+									@{
+										var now = DateTime.Now;
+										var currentMonth = now.ToString("yyyy-MM");
+										var maxMonth = now.AddMonths(1).ToString("yyyy-MM");
+										var minMonth = now.AddMonths(-1).ToString("yyyy-MM");
+									}
+									<input type="month"
+										   id="monthYear"
+										   name="monthYear"
+										   class="form-control border-black"
+										   required
+										   value="@currentMonth"
+										   min="@minMonth"
+										   max="@maxMonth" />
+
+								</div>
+							</div>
+
+						</div>
+						<div class="col-4">
+							<button type="submit" class="btn  btn-secondary mt-2" id="generateBtn">Generate Roster</button>
+							<button id="cloneBtn" type="button" class="btn btn-secondary mt-2 ">
+								Clone Roster
+							</button>
+						</div>
+
+
+						<div class="col-4">
+						</div>
+
+
+					</div>
+				</form>
+
+
+				<div class="row my-2">
+					@* @if (Model.rosterTableViewModel != null) *@
+					@* { *@
+
+
+					<div class="row my-2">
+						<div class="col-4">
+							<div class="d-flex align-items-center justify-content-between flex-wrap ">
+
+								<h4 class="card-title" id="title"></h4>
+
+							</div>
+						</div>
+						<div class="col-5">
+						</div>
+
+
+						<div class="col-3">
+
+							<div class="d-flex align-items-center justify-content-end flex-wrap ">
+								<button type="button" class="btn   my-3 mx-2 bg-success text-light " id="userDetailsBtn">QCO Overview</button>
+								<button type="submit" class="btn   my-3 mx-2 bg-success text-light d-none" id="submitRosterBtn">Submit Roster</button>
+
+								<button type="button" class="btn   my-3 bg-success text-light d-none" id="closeRosterBtn">Close Roster</button>
+
+							</div>
+						</div>
+
+
+					</div>
+
+					<input type="hidden" id="rosterData" name="rosterData" />
+
+
+					<input type="hidden" id="isposted" />
+					<input type="hidden" id="isclosed" />
+					<input type="hidden" id="rostermonth" />
+
+
+					<div class="col-md-12">
+						<div class="roster-scroll-container" style="overflow: auto; max-height: 70vh;" id="rostertable">
+						</div>
+					</div>
+					@* } *@
+
+				</div>
+
+				@* </form> *@
+			</div>
+
+
+
+
+		</div>
+	</div>
+	<div class="modal fade" id="quickTransferModal" tabindex="-1" aria-labelledby="addCompanyModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered modal-lg">
+			<div class="modal-content">
+
+				<!-- Modal Header -->
+				<div class="modal-header">
+					<h5 class="modal-title">Quick Transfer Channels </h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+
+				<!-- Modal Body -->
+				<div class="modal-body">
+					<form id="quickTransferForm">
+						<div class="container">
+							<input id="quickTransferBy" class="border-black mb-1 rounded-2" name="TransferBy" hidden readonly />
+							<div class="row my-2">
+								<div class="d-flex align-items-start gap-2 position-relative">
+									<!-- Label -->
+									<div class="col-lg-2 col-md-3 col-sm-4 text-start">
+										<label class="mt-2">Transferred By</label>
+									</div>
+									<div>
+										<input id="quickTransferByName" class="border-black mb-1 p-2 rounded-2"  readonly />
+									</div>
+								</div>
+							</div>
+						
+							<div class="row my-2">
+								<div class="d-flex align-items-start gap-2 position-relative">
+									<!-- Label -->
+									<div class="col-lg-2 col-md-3 col-sm-4 text-start">
+										<label class="mt-2">Transfer Reason:</label>
+									</div>
+									<div>
+										<select class="form-select border-black" style="width: 150px;" id="transferReason2" name="TransferReason" required>
+											
+											<option value="Leave">Leave</option>
+											<option value="Off">Off</option>
+											<option value="EarlyExit">Early Exit</option>
+											<option value="SlowWorking">Slow Working</option>
+										</select>
+
+									</div>
+								</div>
+
+							</div>
+
+							<div class="row my-2">
+								<div class="d-flex align-items-start gap-2 position-relative">
+									<!-- Label -->
+									<div class="col-lg-2 col-md-3 col-sm-4 text-start">
+										<label class="mt-2">Roster Date:</label>
+									</div>
+									<div>
+										<input type="date"
+											   id="date1"
+											   name="RosterDate"
+											   class="form-control border-black"
+											   min="@DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd")"
+											   max="@DateTime.Today.ToString("yyyy-MM-dd")"
+											   value="@DateTime.Today.ToString("yyyy-MM-dd")"
+											   required />
+									</div>
+								</div>
+
+							</div>
+							<div class="row my-2">
+								<div class="d-flex align-items-start gap-2 position-relative">
+									<!-- Label -->
+									<div class="col-lg-2 col-md-3 col-sm-4 text-start">
+										<label class="mt-2">Select Channels:</label>
+									</div>
+
+									<!-- Fake Select Box -->
+									<div class="dropdown rounded-1" style="min-width: 250px; border:1px solid black;">
+										<button class="form-select text-start" type="button" id="channelDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+											Select Channels
+										</button>
+
+										<!-- Dropdown Menu with Search and Checkboxes -->
+										<ul id="channelDropdownMenu"
+											class="dropdown-menu p-3 border border-black"
+											style="max-height: 300px; overflow-y: auto; width: 100%;"
+											aria-labelledby="channelDropdown">
+
+											<!-- Search box -->
+											<li class="mb-2 px-2">
+												<input type="text" id="channelQuickSearch" class="form-control form-control-sm" placeholder="Search channels...">
+											</li>
+
+											<!-- Select All checkbox -->
+											<li>
+												<div class="form-check px-2 py-0">
+													<input class="form-check-input border-black" type="checkbox" id="selectAllChannels">
+													<label class="form-check-label fw-bold" for="selectAllChannels">Select All</label>
+												</div>
+											</li>
+
+											<li><hr class="dropdown-divider"></li>
+
+											<!-- Dynamic Channel List will be injected here -->
+											<div id="quickchannelList"></div>
+										</ul>
+									</div>
+								</div>
+							</div>
+
+							<div class="row my-2">
+								<div class="d-flex align-items-start gap-2 position-relative">
+									<!-- Label -->
+									<div class="col-lg-2 col-md-3 col-sm-4 text-start">
+										<label class="mt-2">Transfer To:</label>
+									</div>
+									<div>
+										<select class="form-select border-black" id="quickTransferTo" name="TransferTo"></select>
+									</div>
+								</div>
+							</div>
+
+							
+							
+						</div>
+				
+				</form>
+
+				</div>
+
+				<!-- Modal Footer -->
+				<div class="modal-footer">
+					<button class="btn btn-secondary" type="submit" form="quickTransferForm" id="quickTransfer">Transfer</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+	<div class="modal fade" id="editChannelTransferModal" tabindex="-1" aria-labelledby="addCompanyModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-xl ">
+			<!-- or modal-lg -->
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title text-black">Transfer Channel</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form id="addTransferForm">
+
+
+						<div class="container">
+							<input type="text" name="UserId" readonly hidden id="transferuserId" />
+							<div class="row">
+								<div class="col-5">
+									<div class="form-group form-show-notify row">
+										<div class="col-lg-4 col-md-2 col-sm-3 text-start px-0">
+											<label class="mt-1">Transfer From:</label>
+										</div>
+										<div class="col-lg-7 col-md-8 col-sm-7 px-0">
+
+											<input type="text"
+												   id="transferfrom"
+												   readonly
+												   class="form-control border border-dark bg-white" />
+
+
+										</div>
+									</div>
+
+
+
+
+								</div>
+								<div class="col-3">
+									<div class="form-group form-show-notify row">
+										<div class="col-lg-5 col-md-2 col-sm-3 text-start px-0">
+											<label class="mt-1">Working Date:</label>
+										</div>
+										<div class="col-lg-7 col-md-8 col-sm-7 px-0">
+
+											<input type="date"
+												   value="@DateTime.Today.ToString("yyyy-MM-dd")"
+												   id="transferdate"
+												   name="TransferDate"
+												   class="form-control border-black"
+												   min="@DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd")"
+												   max="@DateTime.Today.ToString("yyyy-MM-dd")"
+												   required />
+
+										</div>
+									</div>
+
+								</div>
+
+								<div class="col-3">
+									<div class="form-group form-show-notify row">
+										<div class="col-lg-5 col-md-2 col-sm-3 text-start px-0">
+											<label class="mt-1">Transfer Reason:</label>
+										</div>
+										<div class="col-lg-5 col-md-8 col-sm-7 px-0">
+
+
+											<select class="form-select border-black" style="width: 150px;" id="Reason" required name="TransferReason">
+
+												<option value="Leave">Leave</option>
+												<option value="Off">Off</option>
+												<option value="EarlyExit">Early Exit</option>
+												<option value="SlowWorking">Slow Working</option>
+											</select>
+
+										</div>
+									</div>
+
+								</div>
+							</div>
+							<!-- Search input -->
+							<div class="row mb-2">
+								<div class="col-4">
+									<label class="form-label">Search Channels:</label>
+									<input type="text" id="channelTransferSearch" class="form-control border-black" placeholder="Search channel...">
+								</div>
+							</div>
+
+							<!-- Scrollable card grid -->
+							<div style="height: 300px; overflow-y: auto; overflow-x: hidden;">
+								<div class="row row-cols-1 row-cols-md-5 g-3" id="channelCards">
+									<!-- JS will insert cards here -->
+								</div>
+							</div>
+
+							@* <div class="row"> *@
+							@* 	<div class="col-4"> *@
+							@* 		<div class="mb-2"> *@
+							@* 			<label class="form-label">Search Channels:</label> *@
+							@* 			<input type="text" id="channelSearch" class="form-control" placeholder="Search channel..."> *@
+							@* 		</div> *@
+							@* 	</div> *@
+							@* </div> *@
+							@* <!-- Search bar above scrollable area --> *@
+							
+
+							@* <!-- Scrollable cards container --> *@
+							@* <div style="max-height: 200px; overflow-y: auto; overflow-x: hidden;"> *@
+							@* 	<div class="row row-cols-1 row-cols-md-5 g-3" id="channelCards"> *@
+							@* 		@foreach (var channel in Model.channels) *@
+							@* 		{ *@
+							@* 			<div class="col"> *@
+							@* 				<div class="card p-2 h-100"> *@
+							@* 					<h6 class="channel-name">@channel.Name</h6> *@
+							@* 					<select class="form-select"> *@
+							@* 						<option>Select user</option> *@
+							@* 						@foreach (var user in Model.QCOList) *@
+							@* 						{ *@
+							@* 							<option>@user.Name</option> *@
+							@* 						} *@
+							@* 					</select> *@
+							@* 				</div> *@
+							@* 			</div> *@
+							@* 		} *@
+							@* 	</div> *@
+							@* </div> *@
+
+
+
+							@* <div class="row"> *@
+
+
+
+
+
+							@* 	<div class="col-4"> *@
+							@* 		<div> *@
+							@* 			<h5>Transfer Channel Table:</h5> *@
+							@* 			<div class="table-wrapper"> *@
+							@* 				<table class="fixed-header"> *@
+							@* 					<thead > *@
+							@* 						<tr> *@
+							@* 							<th >Channels</th> *@
+							@* 							<th >Users</th> *@
+							@* 						</tr> *@
+							@* 					</thead> *@
+
+							@* 					<tbody id="userChannels" > *@
+							@* 						<!-- your rows --> *@
+							@* 					</tbody> *@
+
+							@* 				</table> *@
+							@* 			</div> *@
+										
+							@* 		</div> *@
+
+
+							@* 	</div> *@
+
+
+
+
+
+							@* </div> *@
+
+						</div>
+
+
+
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="submit" form="addChannelForm" id="channelTransfer" class="btn btn-secondary">Transfer</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+
+	<div class="modal fade" id="editChannelModal" tabindex="-1" aria-labelledby="addCompanyModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg ">
+			<!-- or modal-lg -->
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">Assign Channels</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form id="addChannelForm">
+
+
+						<div class="container">
+							<input type="text" name="userId" readonly hidden id="userId" />
+							<input type="month" hidden id="assignmonth" name="MonthYear" />
+
+							<div class="row">
+								<div style="display: flex; align-items: start; gap: 10px;" class="col-3">
+									<label for="nameInput" style="min-width: 90px; margin: 0;">User Name:</label>
+									<input class="swal2-input" style="flex: 1; margin: 0;" name="userName" id="userName" readonly>
+								</div>
+
+								<div class="col-9 d-flex align-items-start gap-2 position-relative">
+									<!-- Label -->
+									<div class="col-lg-5 col-md-3 col-sm-4 text-end">
+										<label class="mt-2">Select Channels:</label>
+									</div>
+
+									<!-- Fake Select Box -->
+									<div class="dropdown" style="min-width: 250px;">
+										<button class="form-select text-start" type="button" id="channelDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+											Select Channels
+										</button>
+
+										<!-- Dropdown Menu with Search and Checkboxes -->
+										<ul class="dropdown-menu p-3 border" style="max-height: 300px; overflow-y: auto; width: 100%;" aria-labelledby="channelDropdown">
+											<!-- Search box -->
+											<li class="mb-2 px-2">
+												<input type="text" id="channelSearch" class="form-control form-control-sm" placeholder="Search channels...">
+											</li>
+
+											<!-- Select All checkbox -->
+											<li>
+												<div class="form-check px-2 py-0">
+													<input class="form-check-input border-black" type="checkbox" id="selectAllChannels">
+													<label class="form-check-label fw-bold" for="selectAllChannels">Select All</label>
+												</div>
+											</li>
+											<li><hr class="dropdown-divider"></li>
+
+											<!-- Channel List -->
+											<div id="channelList">
+												@foreach (var channel in Model.channels)
+												{
+												<li class="channel-item">
+													<div class="form-check px-2 py-0">
+														<input class="form-check-input channel-checkbox border-black"
+															   type="checkbox"
+															   name="channelIds"
+															   value="@channel.Id"
+															   id="channel_@channel.Id">
+														<label class="form-check-label" for="channel_@channel.Id">
+																@channel.Name
+														</label>
+													</div>
+												</li>
+												}
+
+										</ul>
+									</div>
+								</div>
+
+
+							</div>
+						</div>
+					</form>
+					<table>
+						<thead>
+
+
+							<tr>
+								<th>Your Assigned Channels</th>
+							</tr>
+						</thead>
+						<tbody id="channel" style="max-height:200px;overflow-y:auto;display:block;">
+						</tbody>
+					</table>
+				</div>
+				<div class="modal-footer">
+					<button type="submit" form="addChannelForm" id="channelAssign" class="btn btn-secondary">Assign</button>
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<div class="modal fade" id="userDetailModal" tabindex="-1" aria-labelledby="addCompanyModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-xl">
+			<div class="modal-content">
+
+				<!-- Modal Header -->
+				<div class="modal-header">
+					<h5 class="modal-title">QCO Overview</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+
+				<!-- Modal Body -->
+				<div class="modal-body">
+					<form id="userDetailForm">
+						<div class="container">
+
+							<!-- Tabs -->
+							<ul class="nav nav-tabs" id="userDetailsTabs" role="tablist">
+								<li class="nav-item" role="presentation">
+									<button class="nav-link active" id="assigned-tab" data-bs-toggle="tab"
+											data-bs-target="#assigned" type="button" role="tab">
+										Assigned Channels
+									</button>
+								</li>
+								<li class="nav-item" role="presentation">
+									<button class="nav-link" id="transfers-tab" data-bs-toggle="tab"
+											data-bs-target="#transfers" type="button" role="tab">
+										Transfer History
+									</button>
+								</li>
+							</ul>
+
+							<!-- Tab Content -->
+							<div class="tab-content" id="userDetailsContent">
+
+								<!-- Assigned Channels Tab -->
+								<div class="tab-pane fade show active p-3" id="assigned" role="tabpanel">
+									<div class="row align-items-end my-2">
+										<div class="col-4">
+											<label class="form-label">Users:</label>
+											<select class="form-select border-black" id="assignUser">
+												@foreach (var user in Model.QCOList)
+												{
+													<option value="@user.Id">@user.Name</option>
+												}
+											</select>
+										</div>
+										<div class="col-2">
+											<button type="button" class="btn btn-secondary" id="getChannel">Get Channels</button>
+										</div>
+									</div>
+									@* <div class="row align-items-start"> *@
+									@* 	<div class="col-3"> *@
+									@* 		<table class="table"> *@
+									@* 			<thead class="thead-dark"> *@
+									@* 				<tr> *@
+									@* 					<th>Assigned Channels</th> *@
+									@* 				</tr> *@
+									@* 			</thead> *@
+									@* 			<tbody id="channelTable"> *@
+									@* 			</tbody> *@
+									@* 		</table> *@
+									@* 	</div> *@
+
+									@* </div> *@
+									<div class="row my-2" >
+										<div class="col-4" id="assignment">
+
+										</div>
+									</div>
+									<!-- Assigned Channels Table Goes Here -->
+								</div>
+
+								<!-- Transfer History Tab -->
+								<div class="tab-pane fade p-3" id="transfers" role="tabpanel">
+									<h6 class="fw-bold text-dark">Transfer Channels</h6>
+
+
+									<div class="row g-3 align-items-end">
+										<div class="col-md-3">
+											<label class="form-label">From User:</label>
+											<select class="form-select border-black" id="transferBy">
+												@foreach (var user in Model.QCOList)
+												{
+													<option value="@user.Id">@user.Name</option>
+												}
+											</select>
+										</div>
+
+										<div class="col-md-3">
+											<label class="form-label">Transfer To:</label>
+											<select class="form-select border-black" id="transferTo">
+												<option value="">--select user--</option>
+												@foreach (var user in Model.QCOList)
+												{
+													<option value="@user.Id">@user.Name</option>
+												}
+											</select>
+										</div>
+										<div class="col-md-2">
+											<label class="form-label">Transfer Reason:</label>
+											<select class="form-select border-black" style="width: 150px;" id="transferReason" required>
+												<option selcted value="">--select reason--</option>
+												<option value="Leave">Leave</option>
+												<option value="Off">Off</option>
+												<option value="EarlyExit">Early Exit</option>
+												<option value="SlowWorking">Slow Working</option>
+											</select>
+
+										</div>
+
+										<div class="col-md-2">
+											<label class="form-label">Roster Date:</label>
+											<input type="date"
+												   id="date"
+												   name="TransferDate"
+												   class="form-control border-black"
+												   value="@DateTime.Today.ToString("yyyy-MM-dd")"
+												   required />
+										</div>
+
+										<div class="col-md-2">
+											<button type="button" class="btn btn-secondary w-100" id="getTransfer">Get Transfer</button>
+										</div>
+									</div>
+
+									<div class="row my-2" id="transferChannels">
+
+									</div>
+								
+
+								</div>
+
+
+
+							</div>
+					</form>
+				</div>
+
+				<!-- Modal Footer -->
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+
+	
+	
+
+	
+
+</div>
+
+
+
+
+
+
+
+
+
+@section Scripts {
+	<script>
+		window.channels = @Html.Raw(Json.Serialize(Model.channels));
+		   window.users = @Html.Raw(Json.Serialize(Model.QCOList));
+	</script>
+	<!-- Bootstrap CSS -->
+	@* <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> *@
+	<!-- Bootstrap JS (Dropdown requires JS) -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+	<script src="~/js/roster.js" asp-append-version="true"></script>
+
+	<script>
+		   const messageFromServer = @Html.Raw(JsonSerializer.Serialize(message));
+
+		console.log("message", messageFromServer);
+
+		if (messageFromServer) {
+			Swal.fire({
+				title: "Submit Error",
+				text: "This Roster is already posted"
+			});
+		}
+
+			
+	</script>
+
+}
